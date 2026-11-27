@@ -125,8 +125,8 @@ public:
 	{
 		//events.Call(HOOK_G_OnPreWorldCleanup);
 		ui_events.SingleCall(&TUI_Childless::Global_Hooks_Storage, HOOK_G_OnPreWorldCleanup);
-		TBaseEntity** ptr = &thinkers[0];
-		TBaseEntity** end = &thinkers[0] + thinkers.size();
+		TBaseEntity** ptr = thinkers.data();
+		TBaseEntity** end = thinkers.data() + thinkers.size();
 		while (ptr != end)
 		{
 			if (ptr == 0)
@@ -137,7 +137,7 @@ public:
 			if (*ptr == dummy)
 			{
 				*ptr = thinkers.back();
-				(*ptr)->ID = ptr - &thinkers[0];
+				(*ptr)->ID = ptr - thinkers.data();
 				thinkers.pop_back();
 				--end;
 			}
@@ -149,7 +149,7 @@ public:
 				cout << "cleaned 0! total: " << total_zeros << endl;
 
 				*ptr = thinkers.back();
-				if (*ptr) (*ptr)->ID = ptr - &thinkers[0];
+				if (*ptr) (*ptr)->ID = ptr - thinkers.data();
 				thinkers.pop_back();
 				--end;
 			}
@@ -273,8 +273,8 @@ void TWorld::Think()
 
 
 	begin_size = thinkers.capacity();
-	auto part1 = &thinkers[0];
-	auto part5 = &thinkers[0] + (int)(thinkers.size() * 1.00);
+	auto part1 = thinkers.data();
+	auto part5 = thinkers.data() + (int)(thinkers.size() * 1.00);
 
 	thinkers_seg(part1, part5);
 }

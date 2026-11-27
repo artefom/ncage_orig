@@ -267,7 +267,7 @@ public:
 				TUI_Childless** elem;
 				TUI_Childless** end;
 #define check(vec)                                                                                      \
-	for (elem = (TUI_Childless**)&vec[0], end = (TUI_Childless**)&vec[vec.size()]; elem != end; ++elem) \
+	for (elem = (TUI_Childless**)vec.data(), end = (TUI_Childless**)(vec.data() + vec.size()); elem != end; ++elem) \
 		if ((*elem)->Position.y > pos) (*elem)->SetPos((*elem)->Position + Vec2i(0, delta));
 				check(valboxes);
 				check(cbuttons);
