@@ -202,6 +202,7 @@ display(void)
 		Debug.Draw();
 	};
     drawn = 1;
+    glutSwapBuffers();
 
 };
  
@@ -254,7 +255,7 @@ main(int argc, char *argv[])
 	srand( time(0) );
 	fr_randomize();
    	glutInit(&argc, argv);
-	glutInitDisplayMode(GLUT_MULTISAMPLE | GLUT_RGBA);
+	glutInitDisplayMode(GLUT_MULTISAMPLE | GLUT_RGBA | GLUT_DOUBLE);
 
     int scr_height = GetSystemMetrics(SM_CYSCREEN);
     int scr_width = GetSystemMetrics(SM_CXSCREEN);
