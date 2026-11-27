@@ -74,7 +74,7 @@ class TUI_Frame : public TUI_SimpleFrame
 
 	virtual void SetupViewport()
 	{
-		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
+		glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 		glMatrixMode (GL_PROJECTION);
 	    glLoadIdentity();
 		glViewport(0, 0, Size.x, Size.y);
@@ -102,9 +102,9 @@ class TUI_Frame : public TUI_SimpleFrame
 			glGenFramebuffers(1, &fbo);
 		};
 		
-		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
-		glFramebufferTexture(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, texture, 0); //Only need to do this once.
-		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+		glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0); //Only need to do this once.
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		UpdateTextureCoords();
 		Update();
 	

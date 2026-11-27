@@ -81,7 +81,7 @@ class TUI_ParentLess : public TUI_Childless
 	
 	virtual void SetupViewport()
 	{	
-		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		SetUpRender(ScrW, ScrH);
 	};
 	

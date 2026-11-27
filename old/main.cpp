@@ -255,7 +255,11 @@ main(int argc, char *argv[])
 	glutInitWindowPosition(scr_width*0.5-400,scr_height*0.5-300);
 	glutInitWindowSize(800,600);
 	glutCreateWindow("gluttest");
-	glewInit();
+	glewExperimental = GL_TRUE;
+	GLenum glewStatus = glewInit();
+	if (glewStatus != GLEW_OK) cout << "glewInit failed: " << glewGetErrorString(glewStatus) << endl;
+	cout << "GLSL version: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
+	if (!GLEW_ARB_framebuffer_object && !GLEW_VERSION_3_0) cout << "WARNING: framebuffer objects not supported" << endl;
 
 	//cout << "GL_ARB_imaging: " << (unsigned int)GLEW_ARB_imaging << endl;
 	cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;

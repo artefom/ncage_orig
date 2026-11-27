@@ -1129,33 +1129,49 @@ char* readfile(char* filename, int& length)
 	return result;
 }
 
+static void PrintShaderLog(GLuint object, bool isProgram)
+{
+	GLint blen = 0;
+	if (isProgram) glGetProgramiv(object, GL_INFO_LOG_LENGTH, &blen);
+	else glGetShaderiv(object, GL_INFO_LOG_LENGTH, &blen);
+	if (blen > 1)
+	{
+		GLchar* log = new GLchar[blen];
+		GLsizei slen = 0;
+		if (isProgram) glGetProgramInfoLog(object, blen, &slen, log);
+		else glGetShaderInfoLog(object, blen, &slen, log);
+		cout << (isProgram ? "linker_log:\n" : "compiler_log:\n") << log << endl;
+		delete[] log;
+	} else cout << "(no info log)" << endl;
+}
+
 GLuint LoadShader(char* filename)
 {
 	GLuint fragmentShaderObject = glCreateShader(GL_FRAGMENT_SHADER);
 	GLint flength = 0;
 	GLchar *FragmentShaderSource = readfile(filename,flength);
+	if (!FragmentShaderSource)
+	{
+		cout << "Cannot open shader file: " << filename << endl;
+		glDeleteShader(fragmentShaderObject);
+		return -1;
+	}
 	cout << "FragmentShaderSource: " << FragmentShaderSource << endl;
-	glShaderSourceARB(fragmentShaderObject, 1, (const char **)(&FragmentShaderSource), &flength);
-	glCompileShaderARB(fragmentShaderObject);
-	GLint blen = 0;	
-	GLsizei slen = 0;
-	glGetShaderiv(fragmentShaderObject, GL_INFO_LOG_LENGTH , &blen);    
-	
-	GLint compiled;
+	glShaderSource(fragmentShaderObject, 1, (const GLchar **)(&FragmentShaderSource), &flength);
+	glCompileShader(fragmentShaderObject);
+	delete[] FragmentShaderSource;
+
+	GLint compiled = GL_FALSE;
 	glGetShaderiv(fragmentShaderObject, GL_COMPILE_STATUS, &compiled);
 	if (compiled)
 	{
 	   cout << "shader compile success" << endl;
 	} else
-	{  
-		if (blen > 1)
-		{
-			cout << "(blen > 1): ";
-	 		GLchar compiler_log[blen];
-	 		glGetInfoLogARB(fragmentShaderObject, blen, &slen, compiler_log);
-	 		cout << ("compiler_log:\n", compiler_log);	
-			return -1;
-		};
+	{
+		cout << "Shader compile failed." << endl;
+		PrintShaderLog(fragmentShaderObject, false);
+		glDeleteShader(fragmentShaderObject);
+		return -1;
 	};
 	
 	GLuint ProgramObject = glCreateProgram();
@@ -1164,7 +1180,7 @@ GLuint LoadShader(char* filename)
 
 	glLinkProgram(ProgramObject);
 	
-	GLint linked;
+	GLint linked = GL_FALSE;
 	glGetProgramiv(ProgramObject, GL_LINK_STATUS, &linked);
 	if (linked)
 	{
@@ -1172,6 +1188,8 @@ GLuint LoadShader(char* filename)
 	} else
 	{
 		cout << "Shader didnt link? fail to load shader." << endl;
+		PrintShaderLog(ProgramObject, true);
+		glDeleteProgram(ProgramObject);
 		return -1;
 	}
 	return ProgramObject;
