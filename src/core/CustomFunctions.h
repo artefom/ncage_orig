@@ -10,7 +10,7 @@ void PlaceRock(Vec2i pos)
 
 void barrier_create(int width)
 {
-	const int& bounds = World.bounds;
+	const int bounds = World.bounds;
 	if (width < 0) width = 0;
 	if (width > bounds / 2) width = bounds / 2;
 	barrier_width = width;
@@ -31,7 +31,7 @@ void barrier_destroy()
 {
 	if (!barrier) return;
 	TBaseEntity* rocks;
-	const int& bounds = World.bounds;
+	const int bounds = World.bounds;
 	for (int i = 0; i != barrier_width; ++i)
 	{
 		for (int j = i + 1; j < bounds - i; ++j)
