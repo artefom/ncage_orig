@@ -9,6 +9,7 @@ neural-net viewer) plus a console whose start-up commands come from
 
 ## Layout
 
+- `nob.c`: the build (see below); `nob.h` is its vendored library.
 - `src/main.cpp` compiles the whole game, pulling in the rest through
   `src/Include.h`; on macOS `src/platform/PlatformMac.mm` is built beside it.
 - `src/core/`: delegates, events, debug and memory tracking.
@@ -29,37 +30,35 @@ Prerequisites:
 
 ```sh
 xcode-select --install        # Apple clang + OpenGL/GLUT frameworks
-brew install cmake glew
+brew install glew llvm        # llvm: clang-format, clang-tidy, sanitizer builds
 ```
 
-Build:
+The build is `nob.c`, a C program using [nob.h](https://github.com/tsoding/nob.h)
+(vendored at the repository root). Bootstrap it once:
 
 ```sh
-cmake -S . -B build
-cmake --build build
+cc -o nob nob.c
 ```
 
-This produces `build/NCage.app` with `resources/` copied into
-`Contents/Resources`.
+After that `./nob` rebuilds itself whenever `nob.c` or `nob.h` changes.
 
-CMake options:
+```sh
+./nob                 # build/NCage.app
+./nob run             # build, then run it with console output in this terminal
+./nob --debug         # build/debug/NCage.app: -g, no optimisation
+./nob --asan          # build/asan/NCage.app: AddressSanitizer + UBSan
+./nob clean           # delete build/
+./nob help
+```
 
-- `-DNCAGE_BUNDLE=OFF` builds a plain `build/ncage` executable and copies the
-  resources next to it instead.
-- `-DNCAGE_O2=OFF` drops `-O2`.
-- `-DNCAGE_SANITIZE=ON` builds with AddressSanitizer and
-  UndefinedBehaviorSanitizer; see `docs/memory-safety.md` for the compiler it
-  needs.
+`--werror` turns compiler and clang-tidy warnings into errors.
 
 ## Formatting and linting
 
-Both tools come from Homebrew LLVM (`brew install llvm`); CMake finds them
-without adding LLVM to `PATH`.
-
 ```sh
-cmake --build build --target format        # rewrite src/ in place
-cmake --build build --target format-check  # fail if anything is unformatted
-cmake --build build --target lint          # clang-tidy
+./nob format          # rewrite src/ in place
+./nob format-check    # fail if anything is unformatted
+./nob lint            # clang-tidy
 ```
 
 The style is `.clang-format` and the checks are `.clang-tidy`. To keep
@@ -77,7 +76,7 @@ Rules for memory safety, and the checks that enforce them, are in
 ```sh
 open build/NCage.app
 # or, to see console output:
-build/NCage.app/Contents/MacOS/NCage
+./nob run
 ```
 
 It can be launched from any working directory. On Retina displays it renders at

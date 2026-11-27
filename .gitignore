@@ -32,13 +32,12 @@
 *.exe
 *.out
 *.app
-# CMake build output
+# Build output
 build/
 
-# Build directories
-build/
-build-*/
-cmake-build-*/
+# The bootstrapped build script
+/nob
+/nob.old
 
 # macOS
 .DS_Store

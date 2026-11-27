@@ -22,18 +22,10 @@
 
 - Every build uses hardened libc++: out-of-bounds container access stops the
   program at the faulting line instead of corrupting memory.
-- `-Wall -Wextra` and `cmake --build build --target lint` (rule 4 is a lint
-  check).
-- The sanitizer build (AddressSanitizer + UndefinedBehaviorSanitizer). Apple
-  clang's runtime hangs at startup, so it uses Homebrew LLVM:
-
-  ```sh
-  LLVM=/opt/homebrew/opt/llvm/bin
-  cmake -S . -B build-asan -DNCAGE_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug \
-    -DCMAKE_CXX_COMPILER=$LLVM/clang++ -DCMAKE_OBJCXX_COMPILER=$LLVM/clang++
-  cmake --build build-asan
-  ```
-
+- `-Wall -Wextra` and `./nob lint` (rule 4 is a lint check).
+- The sanitizer build, `./nob --asan` (AddressSanitizer +
+  UndefinedBehaviorSanitizer). Apple clang's runtime hangs at startup, so it
+  is compiled with Homebrew LLVM.
 - Random input: `NCAGE_MONKEY=<seed>` makes the app click, type and scroll at
   random; `NCAGE_MONKEY_STEPS=<n>` quits after `n` events. The same seed
   replays the same input.

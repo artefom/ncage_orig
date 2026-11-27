@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: brew install glew llvm
+
+      - name: Bootstrap nob
+        run: cc -o nob nob.c
+
+      - name: Build
+        run: ./nob --werror
+
+      - name: Format check
+        run: ./nob format-check
+
+      - name: Lint
+        run: ./nob lint --werror
