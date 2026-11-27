@@ -220,8 +220,6 @@ void Exit() {
 #ifdef FREEGLUT
     glutLeaveMainLoop();
 #else
-    // Apple GLUT cannot leave glutMainLoop; main() does no cleanup after it
-    // (it just returns EXIT_SUCCESS), so exiting here is equivalent.
     exit(EXIT_SUCCESS);
 #endif
 };

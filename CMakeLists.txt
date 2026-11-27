@@ -3,38 +3,29 @@ project(ncage CXX)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS ON)   # gnu++11, as the original Dev-C++ build used
+set(CMAKE_CXX_EXTENSIONS ON)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
 option(NCAGE_BUNDLE "On macOS, build NCage.app instead of a plain executable" ON)
-option(NCAGE_O2 "Optimise with -O2 like the original build (no -march=native)" ON)
+option(NCAGE_O2 "Optimise with -O2" ON)
 
 find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
 find_package(GLEW REQUIRED)
 
-# Runtime resources, opened relative to the CWD. main() chdirs to wherever they
-# are (see Platform_ChdirToResources in old/Platform.h). The .psd sources are
-# deliberately not shipped.
+# Files the game opens at runtime.
 set(NCAGE_RESOURCE_FILES old/shader.txt old/parameters.cfg)
 file(GLOB NCAGE_TEXTURES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/old/Textures/*.bmp")
 
-# The whole program is a single translation unit: main.cpp pulls in every header
-# (and Instancing.cpp) via Include.h.
 if(APPLE AND NCAGE_BUNDLE)
   add_executable(ncage MACOSX_BUNDLE old/main.cpp ${NCAGE_RESOURCE_FILES} ${NCAGE_TEXTURES})
   set_source_files_properties(${NCAGE_RESOURCE_FILES}
     PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   set_source_files_properties(${NCAGE_TEXTURES}
     PROPERTIES MACOSX_PACKAGE_LOCATION Resources/Textures)
-  # Retina: NSHighResolutionCapable is false (see old/Info.plist.in). The world
-  # shader maps gl_FragCoord (backing pixels) to cells using ScrH, and
-  # glViewport/glOrtho/mouse coords all use GLUT window sizes (points). Those
-  # only agree when the backing store is 1x, so the app is kept low-res and
-  # macOS scales it up on Retina displays.
   set_target_properties(ncage PROPERTIES
     OUTPUT_NAME NCage
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/old/Info.plist.in"

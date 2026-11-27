@@ -321,7 +321,6 @@ class TWorld_Base
 	glBindBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, W_PBO);
 	
 	//pboMemory = ( IRGB (*)[World_Bounds][World_Bounds] ) glMapBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, GL_WRITE_ONLY);
-	// glMapBufferRange is GL 3.0; use the OpenGL 2.1 / ARB_vertex_buffer_object call.
 	pboMemory = ( CColor (*)[World_Bounds][World_Bounds] )
 	glMapBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, GL_WRITE_ONLY_ARB);
 	//glMapBufferRange(GL_PIXEL_UNPACK_BUFFER_ARB , 0 , texSize , GL_WRITE_ONLY );	

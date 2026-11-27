@@ -34,16 +34,6 @@
 		return glutGet(which == SM_CXSCREEN ? GLUT_SCREEN_WIDTH : GLUT_SCREEN_HEIGHT);
 	}
 
-	// ===== BEGIN resource directory (packaging) =====
-	// The game opens ./shader.txt, ./Textures/*.bmp and parameters.cfg relative
-	// to the CWD (and TConsole::ProcessCommandsFromFile spins forever on a file
-	// that fails to open), so at startup we chdir to wherever those live:
-	//   1. NCage.app/Contents/Resources  (executable is in Contents/MacOS)
-	//   2. the executable's own directory (plain build: resources copied there)
-	//   3. the current directory, if it already has them
-	//   4. NCAGE_SOURCE_RESOURCE_DIR (the source tree's old/, set by CMake)
-	// _NSGetExecutablePath is used instead of CFBundle so that MacTypes.h
-	// (Point, Rect, Size, ...) never enters this single translation unit.
 	#include <limits.h>
 	#include <stdlib.h>
 	#include <string.h>
@@ -75,7 +65,7 @@
 		return slash == std::string::npos ? std::string(".") : path.substr(0, slash);
 	}
 
-	// Returns true if the resources were found (CWD now points at them).
+	// Makes the folder holding shader.txt, Textures/ and parameters.cfg the working directory; false if none is found.
 	inline bool Platform_ChdirToResources()
 	{
 		std::string exeDir = Platform_ExecutableDir();
@@ -96,19 +86,9 @@
 	#endif
 		return false;
 	}
-	// ===== END resource directory (packaging) =====
 #endif
 
-// ---------------------------------------------------------------------------
-// Keyboard helpers.
-// The game uses Windows virtual-key (VK_*) codes internally; see toVirtual()
-// in glutfunc.h for the portable char -> VK mapping.
-//
-// Shift state: GLUT has no asynchronous key query and glutGetModifiers() is
-// only valid inside keyboard/special/mouse callbacks, so every such callback
-// in main.cpp calls UpdateModifierState() first and IsShiftDown() returns the
-// state recorded at the most recent input event.
-// ---------------------------------------------------------------------------
+// Shift state as of the most recent GLUT keyboard or mouse-button callback.
 #ifdef _WIN32
 	inline void UpdateModifierState() {}
 	inline bool IsShiftDown() { return (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0; }

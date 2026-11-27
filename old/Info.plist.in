@@ -24,8 +24,6 @@
 	<string>11.0</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<!-- Keep a 1x backing store: the world shader compares gl_FragCoord (pixels)
-	     against ScrH and GLUT window sizes (points); see CMakeLists.txt. -->
 	<key>NSHighResolutionCapable</key>
 	<false/>
 </dict>

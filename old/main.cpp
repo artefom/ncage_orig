@@ -244,8 +244,6 @@ int
 main(int argc, char *argv[])
 {
 #ifndef _WIN32
-	// Resources (shader.txt, Textures/, parameters.cfg) are opened relative to
-	// the CWD; make that the .app's Resources dir / the binary's dir.
 	if (!Platform_ChdirToResources())
 		cerr << "warning: shader.txt/Textures/parameters.cfg not found; using current directory" << endl;
 #endif
@@ -412,7 +410,7 @@ void KeyDown(unsigned char key, int x, int y)
 {
 	UpdateModifierState();
 #ifdef __APPLE__
-	if (key == 127) key = 8; // Mac Backspace key arrives as DEL
+	if (key == 127) key = 8;
 #endif
     if (ui_visible) ui_events.Call(TUI_Childless::KeyboardElement,HOOK_OnKeyDown, key );
 	KeySpecialDown(toVirtual(key),x,y);

@@ -33,7 +33,7 @@ CMake options:
 
 - `-DNCAGE_BUNDLE=OFF` builds a plain `build/ncage` executable and copies the
   resources next to it instead.
-- `-DNCAGE_O2=OFF` drops the `-O2` the original build used.
+- `-DNCAGE_O2=OFF` drops `-O2`.
 
 ## Running
 
@@ -43,15 +43,10 @@ open build/NCage.app
 build/NCage.app/Contents/MacOS/NCage
 ```
 
-At start-up the program changes directory to its resources (the bundle's
-`Contents/Resources`, else the executable's directory, else the current
-directory, else the source tree's `old/`), so it can be launched from anywhere.
-
-The app runs at 1x resolution on Retina displays (`NSHighResolutionCapable` is
-false) because the renderer mixes window-point and framebuffer-pixel
-coordinates.
+It can be launched from any working directory. On Retina displays it renders at
+1x and macOS scales it up.
 
 ## Windows (legacy)
 
-`old/Makefile.win` and `old/NCage.dev` are the original Dev-C++/MinGW build
-files (freeglut + GLEW). They are kept for reference and are not maintained.
+`old/Makefile.win` and `old/NCage.dev` are the Dev-C++/MinGW build files
+(freeglut + GLEW). They are not maintained.

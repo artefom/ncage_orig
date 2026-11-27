@@ -1,7 +1,4 @@
 #version 120
-// GLSL 1.20 (OpenGL 2.1 legacy context, e.g. macOS). No texelFetch: sample texel
-// centers with normalized coordinates; both textures use GL_NEAREST filtering.
-
 uniform sampler2D texture;   // World_Bounds x World_Bounds, GL_LUMINANCE color index
 uniform sampler1D indexes;   // 256-entry RGBA palette
 

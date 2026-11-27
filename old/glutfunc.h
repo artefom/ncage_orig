@@ -528,13 +528,9 @@ int CountCharsToEnd(int bound, const char* itext)
     return (int)(text-itext);
 };
 
-// Portable replacement for freeglut's glutBitmapString (absent from Apple GLUT).
-// Like freeglut's, a '\n' moves the raster position back to the starting x
-// and down one line of the font's height.
 inline void glutBitmapStringPortable(void* font, const char* text)
 {
 	if (!text) return;
-	// Line heights as used by freeglut for the standard bitmap fonts.
 	GLfloat lineh = (font == GLUT_BITMAP_8_BY_13)        ? 14.0f
 	              : (font == GLUT_BITMAP_9_BY_15)        ? 16.0f
 	              : (font == GLUT_BITMAP_TIMES_ROMAN_10) ? 14.0f
@@ -548,7 +544,6 @@ inline void glutBitmapStringPortable(void* font, const char* text)
 	{
 		if (*text == '\n')
 		{
-			// Relative raster move, as freeglut does: back to line start, down one line.
 			glBitmap(0, 0, 0, 0, -linew, -lineh, NULL);
 			linew = 0;
 		}
@@ -903,8 +898,7 @@ Vec2d localtoworld(Vec2d lpos, Vec2d wpos, float scale, float angle){
     return newvecrotated;
 };
 
-// Map a character (as delivered by glutKeyboardFunc) to a Windows virtual-key
-// code. Returns 0xFF when the character has no key (like VkKeyScan's -1).
+// Windows virtual-key code for a typed character (US layout); 0xFF if none.
 unsigned char toVirtual(char key)
 {
 #ifdef _WIN32
@@ -913,7 +907,6 @@ unsigned char toVirtual(char key)
 	unsigned char virtualkey = *((unsigned char*)(&raw));
 	return virtualkey;
 #else
-	// Portable equivalent of VkKeyScan for a US keyboard layout.
 	unsigned char c = (unsigned char)key;
 	if (c >= 'a' && c <= 'z') return c - 'a' + 'A';
 	if (c >= 'A' && c <= 'Z') return c;
@@ -946,11 +939,11 @@ unsigned char toVirtual(char key)
 		case '\\': case '|': return VK_OEM_5;
 		case ']': case '}': return VK_OEM_6;
 		case '\'': case '"': return VK_OEM_7;
-		case 28:   return VK_OEM_5; // Ctrl+backslash
-		case 29:   return VK_OEM_6; // Ctrl+]
+		case 28:   return VK_OEM_5;
+		case 29:   return VK_OEM_6;
 		default: break;
 	}
-	if (c >= 1 && c <= 26) return c - 1 + 'A'; // Ctrl+letter control chars
+	if (c >= 1 && c <= 26) return c - 1 + 'A';
 	return 0xFF;
 #endif
 };
@@ -1073,8 +1066,6 @@ void fr_randomize()
 	FAST_RAND_Y=rand(); 
 	FAST_RAND_Z=rand();	
 };
-// xorshift96; renamed from random() to avoid clashing with POSIX random().
-// State is uint32_t so the sequence matches the original 32-bit build.
 uint32_t fr_random(void) {          //period 2^96-1
     FAST_RAND_X ^= FAST_RAND_X << 16;
     FAST_RAND_X ^= FAST_RAND_X >> 5;
@@ -1209,8 +1200,6 @@ class TexturesInfo
 };
 
 map<string, TexturesInfo > textures; // stores textures and their usage; where int - count of textures in use;
-// Portable BMP headers (layout of Win32 BITMAPFILEHEADER / BITMAPINFOHEADER).
-// Fields are little-endian on disk; every supported target is little-endian.
 #pragma pack(push, 1)
 struct NcBmpFileHeader
 {
@@ -1281,7 +1270,6 @@ class TBitmapTex
 	    		}
 	    		NcBmpFileHeader* fileheader = static_cast<NcBmpFileHeader*>(data);
 	    		NcBmpInfoHeader* header = static_cast<NcBmpInfoHeader*>((void*)( (char*)data+sizeof(NcBmpFileHeader) ));
-	    		// BMP rows are 4-byte aligned, matching GL's default GL_UNPACK_ALIGNMENT.
 	    		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 	    		
 	    		Size.x = header->biWidth;
