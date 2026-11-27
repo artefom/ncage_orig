@@ -7,7 +7,7 @@ public:
 
 	                                     };
 
-	virtual void LoadTexture(char* filename)
+	virtual void LoadTexture(const char* filename)
 	{
 		bitmap.LoadTexture(filename);
 	};

@@ -399,6 +399,7 @@ public:
 		//if (mtype == 1) return avgmeasure(TBot,mutation_rate);
 		//if (mtype == 2) return avgmeasure(TBot,overall_size);
 		//if (mtype == 3) return avgmeasure(TBot,breedsatiety);
+		return 0;
 	}
 
 	template <class C, class T, T C::* m>

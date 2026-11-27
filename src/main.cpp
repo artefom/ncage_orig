@@ -450,17 +450,17 @@ void MouseDown(int btn, int state, int x, int y)
 		bstate = true;
 		OnMouseDown(btn, x, y);
 		Console_scripts.OnKeyDown(btn);
-	};
-	if (state == GLUT_UP)
+	}
+	else if (state == GLUT_UP)
 	{
 		bstate = false;
 		OnMouseUp(btn, x, y);
+		Console_scripts.OnKeyUp(btn);
 	}
-	Console_scripts.OnKeyUp(btn);
-	;
+	else return;
 	if (btn == GLUT_LEFT_BUTTON) { MouseStates[0] = bstate; };
 	if (btn == GLUT_RIGHT_BUTTON) { MouseStates[1] = bstate; };
-	if (btn == GLUT_MIDDLE_BUTTON) { MouseStates[3] = bstate; };
+	if (btn == GLUT_MIDDLE_BUTTON) { MouseStates[2] = bstate; };
 }
 
 #ifdef __APPLE__

@@ -66,7 +66,7 @@ void console_bind(const char* str)
 	char* command = 0;
 	char* ptr = buf;
 	unsigned char qotes_id = 0;
-	for (ptr; *ptr != 0; ++ptr)
+	for (; *ptr != 0; ++ptr)
 	{
 		if (*ptr == '"')
 		{
@@ -85,7 +85,6 @@ void console_bind(const char* str)
 			if (qotes_id == 2)
 			{
 				command = ptr;
-				qotes_id = 4;
 				break;
 			};
 			if (qotes_id == 0)

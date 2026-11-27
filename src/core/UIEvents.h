@@ -3,6 +3,7 @@
 class IUIContainer
 {
 public:
+	virtual ~IUIContainer() {}
 	virtual void Call(int ID, list<TUI_Childless*>* a, IArguments*) = 0;
 
 	virtual void Call(int ID, TUI_Childless* b, IArguments* i_args) = 0;

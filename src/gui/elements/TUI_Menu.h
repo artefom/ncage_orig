@@ -37,7 +37,7 @@ public:
 		SetSize(Vec2i(maxx, cury));
 	}
 
-	virtual TUI_Button* AddButton(char* caption)
+	virtual TUI_Button* AddButton(const char* caption)
 	{
 		TUI_Button* btn = new TUI_Button(this);
 		btn->SetCaption(caption);

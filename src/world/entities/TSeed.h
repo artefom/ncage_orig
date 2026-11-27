@@ -21,8 +21,8 @@ public:
 		Vec2i nvec;
 		nvec.x = (fr_random() & 7) + 1;
 		nvec.y = (fr_random() & 7) + 1;
-		if (fr_random() & 1 == 1) nvec.x = -nvec.x;
-		if (fr_random() & 1 == 1) nvec.y = -nvec.y;
+		if ((fr_random() & 1) == 1) nvec.x = -nvec.x;
+		if ((fr_random() & 1) == 1) nvec.y = -nvec.y;
 		nvec += Position;
 		if (!World.GetCellContent(World.BoundsClamp_cheap(nvec)))
 		{

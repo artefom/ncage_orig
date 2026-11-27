@@ -1,7 +1,7 @@
 class TUI_Label : public TUI_Childless
 {
 public:
-	char* text;
+	const char* text;
 
 	int textheight;
 	int textwidth;
@@ -16,7 +16,7 @@ public:
 		textheight = MainFont_Height + 12;
 	}
 
-	virtual void SetText(char* itxt)
+	virtual void SetText(const char* itxt)
 	{
 		text = itxt;
 		textwidth = GetTextWidth(text);

@@ -37,7 +37,7 @@ public:
 class TUI_WFrame : public TUI_Frame
 {
 public:
-	char* caption;
+	const char* caption;
 	char bstyle;
 
 	TUI_WFrame(TUI_ParentLess* parent) : TUI_Frame(parent)
@@ -269,7 +269,7 @@ public:
 		//Padding_bottom = 6;
 	};
 
-	virtual void SetCaption(char* caption)
+	virtual void SetCaption(const char* caption)
 	{
 		caption = caption;
 	};

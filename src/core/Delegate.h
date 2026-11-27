@@ -3,6 +3,7 @@
 class IContainer_Single
 {
 public:
+	virtual ~IContainer_Single() {}
 	virtual void Call(IArguments*) = 0;
 };
 template <class T, class M>

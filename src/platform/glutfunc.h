@@ -568,7 +568,7 @@ int GetTextWidth(const char* text)
 {
 	int size = 0;
 
-	for (text; *text; text++)
+	for (; *text; text++)
 		size += glutBitmapWidth(MainFont, *text);
 
 	return size;
@@ -578,7 +578,7 @@ int CountCharsToEnd(int bound, const char* itext)
 {
 	int size = 0;
 	const char* text = itext;
-	for (text; *text; text++)
+	for (; *text; text++)
 	{
 		size += glutBitmapWidth(MainFont, *text);
 		if (size > bound) break;
@@ -621,7 +621,7 @@ void drawtext(GLfloat x, GLfloat y, const char* text)
 	glutBitmapStringPortable(MainFont, text);
 	glPopMatrix();
 }
-inline void drawtext(Vec2i pos, char* text) { drawtext(pos.x, pos.y, text); };
+inline void drawtext(Vec2i pos, const char* text) { drawtext(pos.x, pos.y, text); };
 inline void drawtext(GLfloat x, GLfloat y, string text) { drawtext(x, y, text.c_str()); };
 inline void drawtext(Vec2i pos, string text) { drawtext(pos.x, pos.y, text.c_str()); };
 
@@ -630,7 +630,7 @@ void drawtext(GLfloat x, GLfloat y, const char* text, int bound)
 	int size = 0;
 	glPushMatrix();
 	glRasterPos2i(x, y);
-	for (text; *text; text++)
+	for (; *text; text++)
 	{
 		size += glutBitmapWidth(MainFont, *text);
 		if ((size + 4) >= bound)
@@ -675,7 +675,7 @@ void drawtextscaleable(GLfloat x, GLfloat y, GLfloat sizex, GLfloat sizey, float
 }
 
 
-void moveint(int* arr, int oldsize)
+void moveint(int*& arr, int oldsize)
 { // Sorts the array and removes 0's
 	int i;
 	int gap = 0;
@@ -684,7 +684,8 @@ void moveint(int* arr, int oldsize)
 		arr[i - gap] = arr[i];
 		if (arr[i] == 0) { gap += 1; };
 	};
-	arr = (int*)realloc((void*)arr, (oldsize - gap) * sizeof(int));
+	int* shrunk = (int*)realloc((void*)arr, (oldsize - gap) * sizeof(int));
+	if (shrunk) arr = shrunk;
 };
 
 //-------------------------------IRGB---------------------------------------
@@ -1115,7 +1116,7 @@ void MemToChar(unsigned long long memory, char* buf, int size)
 	}
 	else
 	{
-		snprintf(buf, size, "%dB", memory);
+		snprintf(buf, size, "%lluB", memory);
 	};
 };
 int iabs(int i)
@@ -1380,7 +1381,7 @@ public:
 		UnloadTexture();
 	}
 
-	void LoadTexture(char* filename)
+	void LoadTexture(const char* filename)
 	{
 		if (texture) glDeleteTextures(1, &texture);
 		tex_it = textures.emplace(filename, TexturesInfo()).first;

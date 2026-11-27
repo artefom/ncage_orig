@@ -1,6 +1,7 @@
 class TConsole_IContainter
 {
 public:
+	virtual ~TConsole_IContainter() {}
 	virtual void Call(IArguments*) = 0;
 };
 template <class F>

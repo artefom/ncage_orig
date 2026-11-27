@@ -89,7 +89,7 @@ public:
 class TUI_ContextButton : public TUI_Button
 {
 public:
-	vector<char*> Context;
+	vector<const char*> Context;
 	vector<int> IDs;
 	TUI_MenuContext_Simple* menu;
 	int c_context;
@@ -122,7 +122,7 @@ public:
 		return;
 	}
 
-	virtual int AddContext(char* caption)
+	virtual int AddContext(const char* caption)
 	{
 		Context.push_back(caption);
 		if (IDs.size() != 0) IDs.push_back(IDs.back() + 1);
@@ -130,7 +130,7 @@ public:
 		return IDs.back();
 	}
 
-	virtual int AddContext(char* caption, int ID)
+	virtual int AddContext(const char* caption, int ID)
 	{
 		Context.push_back(caption);
 		IDs.push_back(ID);

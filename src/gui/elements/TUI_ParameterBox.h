@@ -5,7 +5,7 @@ class IParBox_Parameter
 public:
 	void* var_ptr;
 	void* copy_from;
-	char* caption;
+	const char* caption;
 	bool valid;
 	Delegate deleg;
 	IParBox_Parameter()
@@ -193,7 +193,7 @@ public:
 	};
 
 	template <class T>
-	TUI_Childless* AddParameter(T* param, char* caption, unsigned int type = 0)
+	TUI_Childless* AddParameter(T* param, const char* caption, unsigned int type = 0)
 	{
 		if (type == 0) type = GetType<T>();
 		TUI_Childless* elem = 0;
@@ -279,7 +279,7 @@ public:
 	};
 
 	template <class T, class M, class U>
-	TUI_Childless* AddParameter(T* param, char* caption, M* i_class, U i_method)
+	TUI_Childless* AddParameter(T* param, const char* caption, M* i_class, U i_method)
 	{
 		TUI_Childless* result = AddParameter(param, caption);
 		parameters.back()->Connect(i_class, i_method);
@@ -287,7 +287,7 @@ public:
 	};
 
 	template <class T, class M, class U>
-	TUI_Childless* AddParameter(T* param, char* caption, M* i_class, U i_method, unsigned int flags)
+	TUI_Childless* AddParameter(T* param, const char* caption, M* i_class, U i_method, unsigned int flags)
 	{
 		TUI_Childless* result = AddParameter(param, caption, flags);
 		parameters.back()->Connect(i_class, i_method);

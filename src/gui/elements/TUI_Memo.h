@@ -34,7 +34,7 @@ public:
 		int cury = lines_gap + Container->Position.y + top_line * lines_gap;
 		string** ptr = &(*lines)[top_line];
 		string** end = &(*lines)[bottom_line] + 1;
-		for (ptr; ptr != end; ++ptr)
+		for (; ptr != end; ++ptr)
 		{
 			drawtext(dtext_x, cury, **ptr);
 			cury += lines_gap;

@@ -3,6 +3,7 @@
 class IContainer_Func
 {
 public:
+	virtual ~IContainer_Func() {}
 	virtual void Call(IArguments*) = 0;
 };
 template <class M>

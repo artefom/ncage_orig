@@ -61,11 +61,25 @@ public:
 	void TConsole_Var<type>::snprintf(char* ptr, int n, void* val) { std::snprintf(ptr, n, print, *(type*)(val)); }
 
 RegisterPrintType(float, "%g");
-RegisterPrintType(double, "%g");
+RegisterPrintType(double, "%lg");
 RegisterPrintType(int, "%d");
 RegisterPrintType(long int, "%ld");
 RegisterPrintType(unsigned int, "%u");
-RegisterPrintType(bool, "%d");
+
+template <>
+void TConsole_Var<bool>::sscanf(const char* text)
+{
+	int v = value;
+	std::sscanf(text, "%d", &v);
+	value = v != 0;
+	if (func != 0) func();
+};
+
+template <>
+void TConsole_Var<bool>::snprintf(char* ptr, int n, void* val)
+{
+	std::snprintf(ptr, n, "%d", (int)*(bool*)(val));
+}
 
 
 template <>

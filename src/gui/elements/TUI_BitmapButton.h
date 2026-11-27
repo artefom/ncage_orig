@@ -13,7 +13,7 @@ public:
 	};
 
 
-	virtual void LoadTexture(char* filename)
+	virtual void LoadTexture(const char* filename)
 	{
 		bitmap.LoadTexture(filename);
 		//if (modulate) glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);

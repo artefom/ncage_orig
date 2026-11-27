@@ -107,7 +107,7 @@ public:
 		SetOrientation(orientation);
 	}
 
-	virtual void SetCaption(char* text)
+	virtual void SetCaption(const char* text)
 	{
 		caption = text;
 		textwidth = GetTextWidth(text);

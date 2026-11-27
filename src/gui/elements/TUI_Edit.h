@@ -178,8 +178,10 @@ public:
 		};
 		if (key == 13) { sevents.Call(HOOK_OnEnter); };
 		if (key == 8)
+		{
 			if (IsSelected()) clearSelection();
 			else erase(cursor_pos - 1);
+		}
 	};
 
 	virtual void OnKeySpecialDown(int key)
@@ -237,11 +239,15 @@ public:
 	{
 		if ((pos < 0) || (pos >= text.size()) || (len < 0)) return;
 		if (cursor_pos > pos)
+		{
 			if (cursor_pos < pos + len) cursor_pos = pos;
 			else cursor_pos -= len;
+		}
 		if (selcursor_pos > pos)
+		{
 			if (selcursor_pos < pos + len) selcursor_pos = pos;
 			else selcursor_pos -= len;
+		}
 		text.erase(pos, len);
 		OnTextChange();
 	};

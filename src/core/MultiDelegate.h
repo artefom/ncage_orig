@@ -32,6 +32,7 @@ template <class Base>
 class IContainer
 {
 public:
+	virtual ~IContainer() {}
 	virtual void Call(list<Base>* a, IArguments*) = 0;
 	virtual void Call(Base b, IArguments* i_args) = 0;
 	virtual void Call(list<Base>* a, IArguments*, typename list<Base>::iterator& it) = 0;
