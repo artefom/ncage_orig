@@ -198,8 +198,9 @@ private:
 
 	static map<uint64_t, TBot*>& Live()
 	{
-		static map<uint64_t, TBot*> live;
-		return live;
+		// Never destroyed, so bots freed during shutdown can still unregister.
+		static map<uint64_t, TBot*>* live = new map<uint64_t, TBot*>();
+		return *live;
 	}
 };
 DefaultColor(TBot, 255, 50, 100);

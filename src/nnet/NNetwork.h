@@ -149,7 +149,8 @@ private:
 
 	static map<uint64_t, TNNetwork*>& Registry()
 	{
-		static map<uint64_t, TNNetwork*> registry;
-		return registry;
+		// Never destroyed, so networks freed during shutdown can still unregister.
+		static map<uint64_t, TNNetwork*>* registry = new map<uint64_t, TNNetwork*>();
+		return *registry;
 	}
 };

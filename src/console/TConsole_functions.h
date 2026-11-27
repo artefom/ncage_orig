@@ -120,16 +120,16 @@ public:
 
 	virtual bool sscanf_call(const char* text)
 	{
+		int ival = 0;
+		float fval = 0;
 		switch (arg_type)
 		{
 			case TC_ARG_INT:
-				int ival;
 				std::sscanf(text, "%d", &ival);
 				operator()(ival);
 				return true;
 				break;
 			case TC_ARG_FLOAT:
-				float fval;
 				std::sscanf(text, "%f", &fval);
 				operator()(fval);
 				return true;

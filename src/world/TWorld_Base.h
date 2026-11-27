@@ -81,7 +81,8 @@ public:
 	CColor ClearColor;
 
 public:
-	CColor (*pboMemory)[bounds][bounds];
+	// CPU copy of the world image; uploaded to the texture each frame.
+	vector<CColor> pixels;
 
 public:
 	TWorld_Base()
@@ -94,7 +95,7 @@ public:
 		tickers.reserve(1024);
 		dragging = false;
 		hasmouse = false;
-		pboMemory = 0;
+		pixels.assign(matSize, CColor());
 		for (int i = 0; i != bounds; i++)
 		{
 			for (int j = 0; j != bounds; j++) Cell[i][j] = 0;
@@ -146,16 +147,6 @@ public:
 
 	void GenBuffers()
 	{
-		//cout << "not here1" << endl;
-		CColor* data = new CColor[matSize];
-		CColor* ptr = (CColor*)data;
-		for (int i = 0; i != matSize; i++)
-		{
-			*ptr = ClearColor;
-			ptr++;
-		};
-
-
 		glGenTextures(1, &renderTexID);
 		//glUniform1i(texLocation, renderTexID);
 		cout << "renderTexID = " << renderTexID << endl;
@@ -166,15 +157,14 @@ public:
 		//cout << "not here2" << endl;
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, bounds, bounds, 0, GL_LUMINANCE, GL_UNSIGNED_BYTE, data);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, bounds, bounds, 0, GL_LUMINANCE, GL_UNSIGNED_BYTE, pixels.data());
 		glBindTexture(GL_TEXTURE_2D, 0);
 		//cout << "not here3" << endl;
 		glGenBuffersARB(1, &W_PBO);
 		glBindBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, W_PBO);
-		glBufferDataARB(GL_PIXEL_UNPACK_BUFFER_ARB, texSize, data, GL_STATIC_DRAW);
+		glBufferDataARB(GL_PIXEL_UNPACK_BUFFER_ARB, texSize, pixels.data(), GL_STREAM_DRAW);
 		glBindBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, 0);
 		//cout << "not here4" << endl;
-		delete[] data;
 
 		glGenTextures(1, &colorindexTexID);
 		glBindTexture(GL_TEXTURE_1D, colorindexTexID);
@@ -253,7 +243,7 @@ public:
 
 	void PutPixel(Vec2i pos, CColor color)
 	{
-		(*pboMemory)[pos.x][pos.y] = color;
+		pixels[pos.x * bounds + pos.y] = color;
 	}
 
 	void PutPixel(CColor* pix, CColor color)
@@ -263,12 +253,12 @@ public:
 
 	CColor* GetPixel(Vec2i pos)
 	{
-		return &(*pboMemory)[pos.x][pos.y];
+		return &pixels[pos.x * bounds + pos.y];
 	}
 
 	CColor ReadPixel(Vec2i pos)
 	{
-		return (*pboMemory)[pos.x][pos.y];
+		return pixels[pos.x * bounds + pos.y];
 	}
 
 	void drawtex(Vec2i TexturePos1, Vec2i TexturePos2)
@@ -305,10 +295,8 @@ public:
 
 	Vec2i BoundsClamp(Vec2i pos)
 	{
-		while (pos.x < 0) pos.x += bounds;
-		while (pos.y < 0) pos.y += bounds;
-		while (pos.x >= bounds) pos.x -= bounds;
-		while (pos.y >= bounds) pos.y -= bounds;
+		pos.x = ((pos.x % bounds) + bounds) % bounds;
+		pos.y = ((pos.y % bounds) + bounds) % bounds;
 		return pos;
 	};
 
@@ -334,17 +322,7 @@ public:
 		glBindTexture(GL_TEXTURE_2D, renderTexID);
 		glBindBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, W_PBO);
 
-		//pboMemory = ( IRGB (*)[World_Bounds][World_Bounds] ) glMapBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, GL_WRITE_ONLY);
-		pboMemory = (CColor(*)[World_Bounds][World_Bounds])
-		    glMapBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB, GL_WRITE_ONLY_ARB);
-		//glMapBufferRange(GL_PIXEL_UNPACK_BUFFER_ARB , 0 , texSize , GL_WRITE_ONLY );
-
-		//for (auto it = ents.begin(); it != ents.end(); it++)
-		//{
-		//    (*it)->Draw_PBO();
-		//}
-
-		glUnmapBufferARB(GL_PIXEL_UNPACK_BUFFER_ARB);
+		glBufferSubDataARB(GL_PIXEL_UNPACK_BUFFER_ARB, 0, texSize, pixels.data());
 
 		glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, bounds, bounds, GL_LUMINANCE, GL_UNSIGNED_BYTE, 0);
 

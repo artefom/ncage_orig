@@ -103,7 +103,7 @@ public:
 
 	~TWF_PaintMenu()
 	{
-		if (btn_Tools) delete btn_Tools;
+		if (btn_Tools) delete[] btn_Tools;
 		parbox1->DisableTransmit();
 		parbox2->DisableTransmit();
 		for (int i = 0; i != btn_count; ++i)

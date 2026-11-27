@@ -57,9 +57,18 @@ public:
 	}
 };
 
+class TUI_Window;
+// The open console window, if any.
+TUI_Window* Console_Global = 0;
+
 class TUI_Window : public TUI_SimpleFrame
 {
 public:
+	~TUI_Window()
+	{
+		if (Console_Global == this) Console_Global = 0;
+	}
+
 	Vec2i Padding_top;
 	Vec2i Padding_bottom;
 	Vec2i Size_min;

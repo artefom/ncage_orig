@@ -60,7 +60,7 @@ public:
 
 	virtual void Think()
 	{
-		for (int i = 0; i != rate; ++i)
+		for (int i = 0; i < rate; ++i)
 		{
 			//if (ptr->ptr_count < spawner_food_max)
 			//{
@@ -69,7 +69,7 @@ public:
 			//Vec2i spos( sin(angle)*dist , cos(angle)*dist );
 			Vec2i spos(distribution(generator), distribution(generator));
 			spos += Position;
-			spos = World.BoundsClamp_cheap(spos);
+			spos = World.BoundsClamp(spos);
 			if (spawn_type == 0)
 			{
 				TBaseEntity* ent = World.GetCellContent(spos);

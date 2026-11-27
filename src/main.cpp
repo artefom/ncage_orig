@@ -210,7 +210,6 @@ display(void)
 	glutSwapBuffers();
 };
 
-TUI_Window* Console_Global = 0;
 
 // Random input for crash testing: NCAGE_MONKEY=<seed> enables it, NCAGE_MONKEY_STEPS=<n> quits after n events.
 class TMonkey

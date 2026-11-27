@@ -266,7 +266,7 @@ public:
 				pos = paramboxes[i]->Position.y;
 				TUI_Childless** elem;
 				TUI_Childless** end;
-#define check(vec)                                                                                      \
+#define check(vec)                                                                                                  \
 	for (elem = (TUI_Childless**)vec.data(), end = (TUI_Childless**)(vec.data() + vec.size()); elem != end; ++elem) \
 		if ((*elem)->Position.y > pos) (*elem)->SetPos((*elem)->Position + Vec2i(0, delta));
 				check(valboxes);
