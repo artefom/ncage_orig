@@ -58,5 +58,11 @@ target_include_directories(ncage PRIVATE old)
 target_link_libraries(ncage PRIVATE OpenGL::GL GLUT::GLUT GLEW::GLEW)
 
 if(APPLE)
+  enable_language(OBJCXX)
+  target_sources(ncage PRIVATE old/PlatformMac.mm)
+  target_link_libraries(ncage PRIVATE "-framework Cocoa")
+endif()
+
+if(APPLE)
   target_compile_definitions(ncage PRIVATE GL_SILENCE_DEPRECATION)
 endif()

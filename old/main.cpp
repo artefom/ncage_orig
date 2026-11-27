@@ -133,6 +133,10 @@ void KeyUp(unsigned char key, int x, int y);
 
 void MouseDown(int btn, int state, int x, int y);
 void MouseMove(int x, int y);
+#ifdef __APPLE__
+void ScrollWheel(int btn);
+void WindowClosed();
+#endif
 void OnMouseDown(int btn, int x, int y);
 void OnMouseUp(int btn, int x, int y);
 
@@ -263,6 +267,9 @@ main(int argc, char *argv[])
 	glutInitWindowPosition(scr_width*0.5-400,scr_height*0.5-300);
 	glutInitWindowSize(800,600);
 	glutCreateWindow("gluttest");
+#ifdef __APPLE__
+	Platform_InstallWindowHooks(ScrollWheel, WindowClosed);
+#endif
 	glewExperimental = GL_TRUE;
 	GLenum glewStatus = glewInit();
 	if (glewStatus != GLEW_OK) cout << "glewInit failed: " << glewGetErrorString(glewStatus) << endl;
@@ -440,6 +447,22 @@ void MouseDown(int btn, int state, int x, int y) {
     if (btn == GLUT_RIGHT_BUTTON){MouseStates[1] = bstate;};
     if (btn == GLUT_MIDDLE_BUTTON){MouseStates[3] = bstate;};
 }
+
+#ifdef __APPLE__
+void ScrollWheel(int btn)
+{
+	OnMouseDown(btn, MousePos.x, MousePos.y);
+	Console_scripts.OnKeyDown(btn);
+	OnMouseUp(btn, MousePos.x, MousePos.y);
+	Console_scripts.OnKeyUp(btn);
+}
+
+void WindowClosed()
+{
+	TDebug_initialized = 0;
+	exit(EXIT_SUCCESS);
+}
+#endif
 
 void MouseMove(int x, int y){
 	//UI.OnMouseMove

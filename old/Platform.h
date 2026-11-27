@@ -125,3 +125,8 @@
 	}
 	inline bool IsShiftDown() { return PlatformShiftState(); }
 #endif
+
+#ifdef __APPLE__
+// Delivers scroll as freeglut wheel buttons (3 up, 4 down) and window close, which Apple GLUT lacks.
+void Platform_InstallWindowHooks(void (*onScroll)(int button), void (*onClose)());
+#endif
