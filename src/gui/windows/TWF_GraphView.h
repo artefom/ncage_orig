@@ -354,8 +354,10 @@ public:
 		TUI_ContextButton* cbtn = new TUI_ContextButton(Panel);
 		cbtn->SetCaption("Monitor thing");
 		cbtn->AutoSize();
-		cbtn->AddContext("Bot count");        // ID: 0
-		cbtn->AddContext("Allocated memory"); // ID: 1
+		cbtn->AddContext("Bot count");         // ID: 0
+		cbtn->AddContext("Avg mutation rate"); // ID: 1
+		cbtn->AddContext("Avg brain size");    // ID: 2
+		cbtn->AddContext("Avg breed satiety"); // ID: 3
 		cbtn->sevents.Connect(HOOK_OnClick, this, &TWF_GraphView::SelectMonitorType);
 
 		Panel->Init();
@@ -394,9 +396,9 @@ public:
 			return result;
 		};
 
-		//if (mtype == 1) return avgmeasure(TBot,mutation_rate);
-		//if (mtype == 2) return avgmeasure(TBot,overall_size);
-		//if (mtype == 3) return avgmeasure(TBot,breedsatiety);
+		if (mtype == 1) return avgmeasure(TBot, mutation_rate);
+		if (mtype == 2) return avgmeasure(TBot, thinkloss) / bot_satiety_thinkloss;
+		if (mtype == 3) return avgmeasure(TBot, breedsatiety);
 		return 0;
 	}
 
@@ -406,7 +408,7 @@ public:
 		float result = 0;
 		C* ptr;
 		int count = 0;
-		for (auto& v : World.ents)
+		for (auto& v : World.thinkers)
 		{
 			ptr = dynamic_cast<C*>(v);
 			if (ptr)
@@ -415,6 +417,7 @@ public:
 				++count;
 			}
 		}
+		if (count == 0) return 0;
 		result = result / count;
 		return result;
 	};

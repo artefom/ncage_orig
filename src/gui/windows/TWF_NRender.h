@@ -1,357 +1,191 @@
+// Draws a bot's network in unit coordinates scaled to the frame; neurons can be dragged.
 class TUI_NRenderFrame : public TUI_SimpleFrame
 {
 public:
-	//TNNetwork* network;
-	TBaseEntity* monitor_ent;
-	int monitor_id;
-	vector<TBaseEntity*>* array;
-	bool drag;
-	bool simulating;
-	//TNeuron* dragner;
-	Vec2d dragner_oldpos1;
-	Vec2d dragner_oldpos2;
-	float absgridsize;
-	float gridsize;
-	float SCALE;
-	float SCALE_MIN;
-	float SCALE_MAX;
-	float grid_min_scale;
+	uint64_t serial;
+	int dragging;
+	Vec2d drag_offset;
+	vector<Vec2d> speeds;
+	vector<Vec2d> poses;
 
-	Vec2d TRANS;
-	int highlighteach;
-
-	IRGB gridcolor;
-	IRGB highlightcolor;
-
-	float radius;
-	float scale;
-
-	TUI_NRenderFrame(TUI_ParentLess* parent) : TUI_SimpleFrame(parent)
+	TUI_NRenderFrame(TUI_ParentLess* parent) : TUI_SimpleFrame(parent), serial(0), dragging(-1)
 	{
 		EnableGlobalHooks();
-		//network = 0;
-		monitor_id = 0;
-		monitor_ent = 0;
-		drag = 0;
-		//dragner = 0;
-		simulating = 0;
-		gridsize = 16;
-		highlighteach = 4;
-		gridcolor = IRGB(100, 230, 50);
-		highlightcolor = IRGB(100, 230, 50);
-		grid_min_scale = 16;
-		SCALE = 0.5;
-		SCALE_MIN = 0.01;
-		SCALE_MAX = 5;
-		SCALE = 1;
-		absgridsize = gridsize * SCALE;
-
-		//radius = TNeuron::size;
-		scale = 10;
 	}
-	/*
-	void SetNetwork(TBaseEntity* ent, TNNetwork* net)
+
+	void SetNetwork(uint64_t iserial)
 	{
-		monitor_ent = ent;
-		monitor_id = monitor_ent->ID;
-		array = monitor_ent->ID_array;
-		network = net;
-		int i = 0;
-		//cout << "number of inputs: " << network->inputs.size() << endl;
-		//for (auto & it : network->inputs )
-		//{
-		//	++i;
-		//	cout << i << ": (" << it->Position.x << "; " << it->Position.y << ")" << endl;	
-		//};
-	};
-	*/
+		serial = iserial;
+		dragging = -1;
+		ResetLayoutState();
+	}
+
+	TNNetwork* Network() { return TNNetwork::Find(serial); }
+
+	void ResetLayoutState()
+	{
+		TNNetwork* net = Network();
+		speeds.clear();
+		poses.clear();
+		if (!net) return;
+		for (TNeuron& n : net->neurons)
+		{
+			speeds.push_back(Vec2d(0, 0));
+			poses.push_back(n.Position);
+		}
+	}
+
+	Vec2d MouseLocal()
+	{
+		return Vec2d((float)(MousePos.x - GPos1.x) / Size.x, (float)(MousePos.y - GPos1.y) / Size.y);
+	}
+
 	virtual void OnDraw()
 	{
-		float localgridsize;
-		//Size = Vector2d(ScrW,ScrH);
-		Vec2d pos, size;
-		pos = 0;
-		size = Size;
-		glColor(UI_BG_Medium);
+		glColor(UI_BG_Medium2);
 		drawrect(0, Size);
-		glBegin(GL_LINES);
+		TNNetwork* net = Network();
+		if (!net) return;
+		if (poses.size() != net->neurons.size()) ResetLayoutState();
 
-		localgridsize = gridsize;
-		while (localgridsize * SCALE < grid_min_scale)
+		Vec2d size = Size;
+		for (TNeuron& n : net->neurons)
+			for (TNConnect& c : n.connections)
+			{
+				float w = c.weight;
+				if (w > 0) glColor4f(0.1f, 0.3f, w + 0.1f, w * 0.6f + 0.2f);
+				else glColor4f(-w + 0.1f, 0.3f, 0.1f, -w * 0.6f + 0.2f);
+				Vec2d from(n.Position.x * size.x, n.Position.y * size.y);
+				Vec2d to(net->neurons[c.target].Position.x * size.x, net->neurons[c.target].Position.y * size.y);
+				drawarrow(from, to, 5);
+			}
+
+		for (TNeuron& n : net->neurons)
 		{
-			localgridsize *= 2;
-		};
-		glColor(gridcolor, Clamp(SCALE * 0.0625, 0, 0.5));
-		drawGrid(&pos, &size, &TRANS, SCALE, localgridsize);
+			float v = TNeuron::Clamp01(n.color);
+			glColor3f(v, v, v);
+			fcircle(n.Position.x * size.x, n.Position.y * size.y, 5);
+		}
 
-		localgridsize = gridsize * 16;
-		while (localgridsize * SCALE < grid_min_scale)
+		int hidden_end = net->OutputBegin();
+		for (int i = 0; i != (int)net->neurons.size(); ++i)
 		{
-			localgridsize *= 2;
-		};
-		glColor(gridcolor, Clamp(SCALE * 0.25, 0, 0.5));
-		drawGrid(&pos, &size, &TRANS, SCALE, localgridsize);
-
-		localgridsize = gridsize * 256;
-		while (localgridsize * SCALE < grid_min_scale)
-		{
-			localgridsize *= 2;
-		};
-		glColor(gridcolor, Clamp(SCALE, 0, 0.5));
-		drawGrid(&pos, &size, &TRANS, SCALE, localgridsize);
-
-
-		glColor(IRGBA(130, 200, 60, 255));
-		if (TRANS.x > 0 & TRANS.x < ScrW)
-		{
-			glVertex2f(TRANS.x, Position.y);
-			glVertex2f(TRANS.x, Size.y);
-		};
-		if (TRANS.y > 0 & TRANS.y < ScrH)
-		{
-			glVertex2f(Position.x, TRANS.y);
-			glVertex2f(Size.x, TRANS.y);
-		};
-		glEnd();
-
-		if (!IsValid()) return;
-
-		if (simulating) Simulate();
-		/*
-        if (dragner) 
-		{
-			dragner_oldpos2 = dragner_oldpos1;
-			dragner_oldpos1 = dragner->Position;
-			dragner->Position = WorldToLocal(MousePos-GPos1);
-			dragner->Velocity = dragner->Position-(dragner_oldpos2+dragner_oldpos1)*0.5;
-			Update();
-		};
-		*/
-		float localscale = SCALE * scale;
-		glPushMatrix();
-		glTranslate(TRANS);
-		glScale(localscale);
-		float val;
-		glColor4f(1, 1, 1, 0.5);
-		/*
-    	for (TNeuron* ptr = network->neurons.begin, *end = network->neurons.capacity_end; ptr != end; ++ptr)
-    	{
-    		//for (auto &v : it->connections)
-    		//{
-    		//	glColor3f(-v.weight,0.2,v.weight);
-    		//	drawarrow(it->Position,v.connection->Position,radius*0.6);	
-    		//};
-    	};
-    	
-    	glColor4f(0.9,0.2,0.1,1);
-    	for (TNeuron** ptr = network->inputs.begin, **end = network->inputs.end; ptr != end; ++ptr)
-    		fcircle((*ptr)->Position,radius*1.3);	
-    	glColor4f(0.1,0.2,0.9,1);
-    	for (TNeuron** ptr = network->outputs.begin, **end = network->outputs.end; ptr != end; ++ptr)
-    		fcircle((*ptr)->Position,radius*1.3);	
-    	
-    	glColor4f(0,0,0,1);
-    	for (TNeuron* ptr = network->neurons.begin, *end = network->neurons.capacity_end; ptr != end; ++ptr)
-    	{
-    		val = ptr->GetValue();
-    		glColor3f(val*0.8+0.1,val*0.8+0.1,val*0.8+0.1);
-    		fcircle(ptr->Position,radius);
-    	};
-    	glPopMatrix();
-    	//cout << "drawn!" << endl;
-    	return;
-    	*/
-	};
-
-	~TUI_NRenderFrame()
-	{
+			if (i < net->InputEnd()) glColor3f(1, 0.5f, 0.2f);
+			else if (i < hidden_end) glColor3f(0.2f, 1, 0.5f);
+			else glColor3f(0.2f, 0.5f, 1);
+			circle(net->neurons[i].Position.x * size.x, net->neurons[i].Position.y * size.y, 5);
+		}
+		Update();
 	}
-
-	void PreCleanup()
-	{
-		if (!array) return;
-		if ((array->size() <= monitor_id) || (array->at(monitor_id) != monitor_ent))
-		{
-			monitor_id = 0;
-			array = 0;
-			monitor_ent = 0;
-			//network = 0;
-		};
-	};
-
-	bool IsValid()
-	{
-		PreCleanup();
-		//if (network == 0 || array == 0) {cout << "invalid!" << endl; return false;};
-		//cout << "valid!" << endl;
-		return true;
-	};
-	void PostCleanup()
-	{
-		if (monitor_ent != 0) monitor_id = monitor_ent->ID;
-	};
 
 	void OnMouseDown(MouseRes res)
 	{
-		/*
-		vector<TNeuron*> result;
-		switch (res.btn) {
-			case GLUT_LEFT_BUTTON : FindInCircle(result,WorldToLocal(res.pos),radius);
-				if (result.size() != 0){dragner = result[0]; dragner_oldpos1 = dragner->Position; dragner_oldpos2 = dragner_oldpos1;
-					Update();};
-				break;
-			case GLUT_DRAG_BUTTON : drag = true; return;
-			case 3	: RESCALE(1.1,res.pos); return;
-			case 4	: RESCALE(0.909090909090909091,res.pos); return;
-			default : break;
-		};
-		*/
+		TNNetwork* net = Network();
+		if (!net) return;
+		Vec2d pos = MouseLocal();
+		float radius = (5.0f / Size.x + 5.0f / Size.y) * 0.8f;
+		float best = radius;
+		for (int i = 0; i != (int)net->neurons.size(); ++i)
+		{
+			float len = (net->neurons[i].Position - pos).Length();
+			if (len < best)
+			{
+				best = len;
+				dragging = i;
+				drag_offset = net->neurons[i].Position - pos;
+			}
+		}
 	}
 
-	Vec2d WorldToLocal(Vec2d mpos)
-	{
-		return (mpos - TRANS) / (SCALE * scale);
-	};
-
-	/*
-	void FindInCircle(vector<TNeuron*>& result, Vec2d point, float radius)
-	{
-		
-		TNeuron* ptr = network->neurons.begin;
-    	TNeuron* end = network->neurons.end;
-    	for(ptr;ptr!=end;++ptr)
-    	{
-    		if ((ptr->Position.x < point.x+radius) && (ptr->Position.x > point.x-radius) &&
-    			(ptr->Position.y < point.y+radius) && (ptr->Position.y > point.y-radius))
-    			if ((ptr->Position-point).Length() < radius) result.push_back(ptr);
-    	};
-	};
-	*/
-
-	void OnMouseUp(MouseRes res)
-	{
-		/*
-		switch (res.btn) {
-			case GLUT_DRAG_BUTTON : drag = false; break;
-			case GLUT_LEFT_BUTTON : dragner = 0; break;
-		};
-		*/
-	}
+	void OnMouseUp(MouseRes res) { dragging = -1; }
 
 	void OnMouseMove(MouseRes res)
 	{
-		if (drag)
-		{
-			TRANS += res.pos;
-			Update();
-		};
+		TNNetwork* net = Network();
+		if (!net || dragging < 0 || dragging >= (int)net->neurons.size()) return;
+		net->neurons[dragging].Position = MouseLocal() + drag_offset;
 	}
 
-	void RESCALE(float a, Vec2i pos)
+	void Relax()
 	{
-		Vec2d mpos;
-		mpos = pos - TRANS;
-		Move(mpos * (1 - Scale(a)));
-	};
+		TNNetwork* net = Network();
+		if (!net) return;
+		const float distance = 0.1f;
+		for (TNeuron& n : net->neurons)
+			for (TNConnect& c : n.connections)
+			{
+				TNeuron& other = net->neurons[c.target];
+				Vec2d pull = other.Position - n.Position;
+				pull = pull * (pull.Length() - distance);
+				if (pull.Length() > 2) pull = pull.Normalize() * 2;
+				n.Position += pull;
+				other.Position -= pull;
+			}
+	}
 
-
-	float Scale(float a) // returns clamped a (if Scale is maxed and a > 0 returns 0}
+	void Simulate()
 	{
-		float new_SCALE = SCALE * a;
-		Update();
-		if (new_SCALE > SCALE_MAX)
+		TNNetwork* net = Network();
+		if (!net) return;
+		if (poses.size() != net->neurons.size()) ResetLayoutState();
+		const float time_delta = 0.2f;
+		const float distance = 0.1f;
+		vector<TNeuron>& ns = net->neurons;
+
+		for (int i = 0; i != (int)ns.size(); ++i)
+			for (TNConnect& c : ns[i].connections)
+			{
+				Vec2d pull = ns[c.target].Position - ns[i].Position;
+				pull = pull * (pull.Length() - distance);
+				pull = pull - (speeds[i] - speeds[c.target]) * 0.3f;
+				if (pull.Length() > 2) pull = pull.Normalize() * 2;
+				ns[i].Position += pull;
+				ns[c.target].Position -= pull;
+			}
+
+		for (TNeuron& a : ns)
+			for (TNeuron& b : ns)
+			{
+				Vec2d push = b.Position - a.Position;
+				float length = push.Length();
+				if (length < 0.1f) length = 0.1f;
+				push = push.Normalize() / length / length * 0.00001f;
+				a.Position = a.Position - push;
+				b.Position = b.Position + push;
+			}
+
+		for (int i = 0; i != (int)ns.size(); ++i)
 		{
-			new_SCALE = SCALE_MAX / SCALE;
-			SCALE = SCALE_MAX;
-			absgridsize = SCALE * gridsize;
-			return new_SCALE;
+			speeds[i] += (ns[i].Position - poses[i]) * time_delta;
+			speeds[i] = speeds[i] * 0.99f;
+			ns[i].Position = poses[i] + speeds[i] * time_delta;
+			poses[i] = ns[i].Position;
 		}
-		else if (new_SCALE < SCALE_MIN)
+
+		if (dragging >= 0 && dragging < (int)ns.size())
 		{
-			new_SCALE = SCALE_MIN / SCALE;
-			SCALE = SCALE_MIN;
-			absgridsize = SCALE * gridsize;
-			return new_SCALE;
-		};
-		SCALE = new_SCALE;
-		absgridsize = SCALE * gridsize;
-		return a;
+			ns[dragging].Position = MouseLocal() + drag_offset;
+			poses[dragging] = ns[dragging].Position;
+			speeds[dragging] = 0;
+		}
 	}
 
-	void Move(Vec2d delta)
+	void ResetSpeeds()
 	{
-		SetTrans(TRANS + delta);
+		TNNetwork* net = Network();
+		if (!net) return;
+		if (poses.size() != net->neurons.size()) ResetLayoutState();
+		for (int i = 0; i != (int)poses.size(); ++i)
+		{
+			speeds[i] = 0;
+			Vec2d& p = poses[i];
+			p.x = TNeuron::Clamp01(p.x);
+			p.y = TNeuron::Clamp01(p.y);
+			net->neurons[i].Position = p;
+		}
 	}
-
-	void SetTrans(Vec2d pos)
-	{
-		TRANS = pos;
-		sevents.Call(HOOK_OnDrag);
-	}
-
-	void SetSimulate(bool sim)
-	{
-		simulating = sim;
-	};
-
-	void Simulate() {
-		/*
-    	if (!network || monitor_ent == dummy) return;
-    	float mass = 100;
-    	float scale = 0.7;
-    	float timescale = 1;
-    	TNeuron* ptr=0,*end=0;
-    	TNerCon* cptr=0,*cend=0;
-    	ptr = network->neurons;
-    	end = network->neurons+network->neurons_size;
-    	
-    	for(ptr;ptr!=end;++ptr)
-    	{
-    		cptr = &ptr->connections[0];
-    		cend = &ptr->connections[0]+ptr->connections.size();
-    		for(cptr; cptr != cend; ++cptr)
-    		{
-    			TNeuron& ner1 = *ptr;
-    			TNeuron& ner2 = *cptr->connection;
-    			float distance = (ner2.Position-ner1.Position).Length();
-        		if (distance != 0)
-        		{
-	    			Vec2d normal = (ner2.Position-ner1.Position)/distance;
-	    			distance*=scale;
-	    			float force = -distance-normal.Dot(ner2.Velocity-ner1.Velocity)*10;
-	    			ner1.Velocity -= normal*((force/mass)*timescale);
-	    			ner2.Velocity += normal*((force/mass)*timescale);
-    			};
-    		};
-    		TNeuron* ptr2 = network->neurons;
-    		TNeuron* end2 = network->neurons+network->neurons_size;
-    		for(ptr2; ptr2 != end2; ++ptr2)
-    		{
-    			TNeuron& ner1 = *ptr;
-    			TNeuron& ner2 = *ptr2;
-        		float distance = (ner2.Position-ner1.Position).Length();
-        		if (distance != 0)
-        		{
-	    			Vec2d normal = (ner2.Position-ner1.Position)/distance;
-	    			distance*=scale;
-	    			float force = 1/distance;
-	    			if (force > 10) force = 10;
-	    			if (force < -10) force = -10;
-	    			ner1.Velocity -= normal*((force/mass)*timescale);
-	    			ner2.Velocity += normal*((force/mass)*timescale);
-    			};
-    		};
-    	};
-    	ptr = network->neurons;
-    	end = network->neurons+network->neurons_size;
-    	for(ptr;ptr!=end;++ptr) {ptr->Velocity*=0.99; ptr->Position += ptr->Velocity*timescale;};
-    	Update();
-    	*/
-	};
 };
 
-UI_Hook(HOOK_G_OnPreWorldCleanup, TUI_NRenderFrame, PreCleanup);
-UI_Hook(HOOK_G_OnPostWorldCleanup, TUI_NRenderFrame, PostCleanup);
 UI_Hook(HOOK_OnMouseDown, TUI_NRenderFrame, OnMouseDown);
 UI_Hook(HOOK_OnMouseUp, TUI_NRenderFrame, OnMouseUp);
 UI_Hook(HOOK_OnMouseMove, TUI_NRenderFrame, OnMouseMove);
@@ -361,52 +195,55 @@ class TWF_NRender : public TUI_WFrame
 public:
 	TUI_NRenderFrame* RenderFrame;
 	TUI_MenuPanel* Panel;
-
 	TUI_Button* rbtn;
 	TUI_Button* sbtn;
 	bool relaxing;
 	bool simulating;
 
-	TWF_NRender(TUI_ParentLess* parent) : TUI_WFrame(parent)
+	TWF_NRender(TUI_ParentLess* parent) : TUI_WFrame(parent), relaxing(false), simulating(false)
 	{
-		relaxing = 0;
-		simulating = 0;
 		caption = "NView";
 		bstyle = 3;
 		RenderFrame = new TUI_NRenderFrame(this);
 
-
 		Panel = new TUI_MenuPanel(this);
-		//panel->Padding_bottom.x = 100;
-		//TUI_Button* btn;
+
+		rbtn = new TUI_Button(Panel);
+		rbtn->SetCaption("Relax");
+		rbtn->AutoSize();
+		rbtn->sevents.Connect(HOOK_OnClick, this, &TWF_NRender::ToggleRelax);
+
 		sbtn = new TUI_Button(Panel);
 		sbtn->SetCaption("Simulate");
 		sbtn->AutoSize();
 		sbtn->sevents.Connect(HOOK_OnClick, this, &TWF_NRender::ToggleSimulate);
-		//btn->Connect( RenderFrame, & TUI_NRenderFrame::Propagate );
+
+		TUI_Button* btn = new TUI_Button(Panel);
+		btn->SetCaption("RSpd");
+		btn->AutoSize();
+		btn->sevents.Connect(HOOK_OnClick, RenderFrame, &TUI_NRenderFrame::ResetSpeeds);
 
 		Panel->Init();
 	}
 
-	virtual void ToggleRelax()
+	void ToggleRelax()
 	{
 		relaxing = !relaxing;
 		rbtn->toggle = relaxing;
 	}
 
-	virtual void ToggleSimulate()
+	void ToggleSimulate()
 	{
 		simulating = !simulating;
 		sbtn->toggle = simulating;
-		RenderFrame->SetSimulate(simulating);
 	}
-
 
 	virtual void OnDraw()
 	{
+		if (relaxing) RenderFrame->Relax();
+		else if (simulating) RenderFrame->Simulate();
 		TUI_WFrame::OnDraw();
 	}
-
 
 	virtual void OnResize()
 	{

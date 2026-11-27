@@ -434,6 +434,7 @@ void KeyDown(unsigned char key, int x, int y)
 	if (key == 127) key = 8;
 #endif
 	if (ui_visible) ui_events.Call(TUI_Childless::KeyboardElement, HOOK_OnKeyDown, key);
+	SetKeyHeld(toVirtual(key), true);
 	KeySpecialDown(toVirtual(key), x, y);
 	//HID.KeyDown(key);
 }
@@ -445,6 +446,7 @@ void KeyUp(unsigned char key, int x, int y)
 	if (key == 127) key = 8;
 #endif
 	if (ui_visible) ui_events.Call(TUI_Childless::KeyboardElement, HOOK_OnKeyUp, key);
+	SetKeyHeld(toVirtual(key), false);
 	KeySpecialUp(toVirtual(key), x, y);
 };
 

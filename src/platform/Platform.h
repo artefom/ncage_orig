@@ -130,6 +130,15 @@ inline void UpdateModifierState()
 inline bool IsShiftDown() { return PlatformShiftState(); }
 #endif
 
+// Which virtual-key codes are held, as reported by the GLUT keyboard callbacks.
+inline bool* PlatformKeysHeld()
+{
+	static bool keys[256] = {};
+	return keys;
+}
+inline void SetKeyHeld(unsigned char vk, bool held) { PlatformKeysHeld()[vk] = held; }
+inline bool IsKeyHeld(unsigned char vk) { return PlatformKeysHeld()[vk]; }
+
 #ifdef __APPLE__
 // Delivers scroll as freeglut wheel buttons (3 up, 4 down) and window close, which Apple GLUT lacks.
 void Platform_InstallWindowHooks(void (*onScroll)(int button), void (*onClose)());

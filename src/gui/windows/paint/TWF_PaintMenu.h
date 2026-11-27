@@ -167,9 +167,8 @@ public:
 		if (cur_instance && dynamic_cast<TBaseSingleCell*>(cur_instance))
 		{
 			TBaseSingleCell* cent = 0;
-			//if (cur_instance_id == 2/*bot type id in instancing.cpp*/) cent = new TBot();
-			//else cent = (TBaseSingleCell*)MakeInstance(cur_instance,cur_instance_id);
-			cent = (TBaseSingleCell*)MakeInstance(cur_instance, cur_instance_id);
+			if (dynamic_cast<TBot*>(cur_instance)) cent = new TBot();
+			else cent = (TBaseSingleCell*)MakeInstance(cur_instance, cur_instance_id);
 			if (cent)
 			{
 				//cout << "spawning" << endl;
