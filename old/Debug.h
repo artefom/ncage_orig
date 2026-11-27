@@ -248,9 +248,12 @@ size_t __line2__= 0;
 
 #ifdef Debugging
 
+// Only the game thread is tracked; the tracker is not thread-safe.
+thread_local bool Debug_TrackThisThread = false;
+
 void* operator new(size_t size) {
     void *ptr = malloc(size);
-    if (TDebug_initialized == 1234567890)
+    if (Debug_TrackThisThread && TDebug_initialized == 1234567890)
 	{
 		if (__file2__ != 0)
 		{
@@ -270,7 +273,7 @@ void* operator new(size_t size) {
 
 void operator delete(void *ptr)
 {
-   Debug.DeallocMem(ptr);
+   if (Debug_TrackThisThread) Debug.DeallocMem(ptr);
    free(ptr);
 };
 

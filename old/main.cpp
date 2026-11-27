@@ -247,7 +247,10 @@ main(int argc, char *argv[])
 	if (!Platform_ChdirToResources())
 		cerr << "warning: shader.txt/Textures/parameters.cfg not found; using current directory" << endl;
 #endif
-	TDebug_initialized = 1234567890;  
+	TDebug_initialized = 1234567890;
+#ifdef Debugging
+	Debug_TrackThisThread = true;
+#endif  
 	srand( time(0) );
 	fr_randomize();
    	glutInit(&argc, argv);
