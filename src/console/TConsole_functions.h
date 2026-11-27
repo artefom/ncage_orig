@@ -93,7 +93,7 @@ public:
 		annotations = 0;
 	}
 
-	~TConsole_Callback()
+	virtual ~TConsole_Callback()
 	{
 		if (name) delete[] name;
 		if (func_container) delete func_container;

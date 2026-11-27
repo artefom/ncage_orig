@@ -211,9 +211,85 @@ display(void)
 };
 
 TUI_Window* Console_Global = 0;
+
+// Random input for crash testing: NCAGE_MONKEY=<seed> enables it, NCAGE_MONKEY_STEPS=<n> quits after n events.
+class TMonkey
+{
+public:
+	bool enabled = false;
+	long steps_left = -1;
+	std::mt19937 rng;
+	int x = 0, y = 0;
+	bool pressed = false;
+
+	void Init()
+	{
+		const char* seed = getenv("NCAGE_MONKEY");
+		if (!seed) return;
+		enabled = true;
+		rng.seed((unsigned)strtoul(seed, 0, 10));
+		if (const char* steps = getenv("NCAGE_MONKEY_STEPS")) steps_left = strtol(steps, 0, 10);
+		fprintf(stderr, "monkey: seed %s\n", seed);
+	}
+
+	int Rand(int n) { return (int)(rng() % (unsigned)n); }
+
+	void Step()
+	{
+		if (!enabled) return;
+		for (int i = 0; i != 4; ++i) Event();
+		if (steps_left < 0) return;
+		steps_left -= 4;
+		if (steps_left <= 0)
+		{
+			fprintf(stderr, "monkey: done\n");
+			exit(EXIT_SUCCESS);
+		}
+	}
+
+	void Event()
+	{
+		int r = Rand(100);
+		if (r < 30)
+		{
+			x = Rand(ScrW > 0 ? ScrW : 800);
+			y = Rand(100) < 25 ? Rand(30) : Rand(ScrH > 0 ? ScrH : 600);
+			MouseMove(x, y);
+		}
+		else if (r < 55)
+		{
+			int btn = Rand(10) < 8 ? GLUT_LEFT_BUTTON : (Rand(2) ? GLUT_RIGHT_BUTTON : GLUT_MIDDLE_BUTTON);
+			pressed = !pressed;
+			MouseDown(btn, pressed ? GLUT_DOWN : GLUT_UP, x, y);
+		}
+		else if (r < 62)
+		{
+#ifdef __APPLE__
+			ScrollWheel(Rand(2) ? 3 : 4);
+#endif
+		}
+		else if (r < 90)
+		{
+			static const char keys[] = "`asdwqzx0123456789._ \r\x08\x7f";
+			unsigned char key = keys[Rand(sizeof(keys) - 1)];
+			KeyDown(key, x, y);
+			KeyUp(key, x, y);
+		}
+		else
+		{
+			static const int special[] = {GLUT_KEY_UP, GLUT_KEY_DOWN, GLUT_KEY_LEFT, GLUT_KEY_RIGHT, GLUT_KEY_F1, GLUT_KEY_F2};
+			int key = special[Rand(sizeof(special) / sizeof(special[0]))];
+			KeySpecialDown(key, x, y);
+			KeySpecialUp(key, x, y);
+		}
+	}
+};
+TMonkey Monkey;
+
 static void
 idle(void)
 {
+	Monkey.Step();
 	while (CurTime() < nextdisplay)
 	{
 		//tdelta = CurTime()-tdelta;
@@ -359,7 +435,6 @@ try
 	mbtn->AutoSize();
 	menu = mbtn->menu;
 	btn = menu->AddButton((char*)"Paint Menu");
-	TWF_PaintMenu* ref;
 	btn->scallbacks.Connect(HOOK_OnClick, OpenWindow<TWF_PaintMenu>);
 	btn = menu->AddButton((char*)"Graph View");
 	btn->scallbacks.Connect(HOOK_OnClick, OpenWindow<TWF_GraphView>);
@@ -373,6 +448,7 @@ try
 
 
 	Console.ProcessCommandsFromFile("parameters.cfg");
+	Monkey.Init();
 	glutMainLoop();
 	return EXIT_SUCCESS;
 }

@@ -3,6 +3,7 @@ Checks: >
   bugprone-*,
   clang-analyzer-*,
   performance-*,
+  cppcoreguidelines-virtual-class-destructor,
   -bugprone-easily-swappable-parameters,
   -bugprone-narrowing-conversions,
   -bugprone-implicit-widening-of-multiplication-result,

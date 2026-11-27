@@ -12,6 +12,7 @@ const int World_Bytes_PerPixel = 1;
 class TWorld_Base
 {
 public:
+	virtual ~TWorld_Base() {}
 	static const int bounds = World_Bounds;
 	static const int bounds_max = World_Bounds - 1;
 	static const int matSize = World_Bounds * World_Bounds;

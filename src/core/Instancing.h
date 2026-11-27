@@ -15,7 +15,7 @@ public:
 	};
 	TBaseEntity* CreateByID(int ID);
 	TBaseEntity* MakeInstance_orig(TBaseEntity* inst, int ID);
-	TBaseEntity* CreateByName(string name);
+	TBaseEntity* CreateByName(const string& name);
 	void FillContext_SingleCell(TUI_ContextButton* cbtn);
 	void FillInstance_SingleCell(TBaseSingleCell* instances[]);
 };

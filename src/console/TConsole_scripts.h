@@ -57,11 +57,8 @@ TConsole_scripts Console_scripts;
 
 void console_bind(const char* str)
 {
-	int size = 0;
-	for (const char* i = str; *i != 0; ++i) ++size;
-	char buf[size + 1];
-	for (int i = 0; i != size; ++i) buf[i] = str[i];
-	buf[size] = 0;
+	string copy(str);
+	char* buf = &copy[0];
 	char* key = 0;
 	char* command = 0;
 	char* ptr = buf;

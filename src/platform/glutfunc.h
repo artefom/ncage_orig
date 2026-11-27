@@ -8,6 +8,7 @@
 #include <assert.h>
 
 #include <math.h>
+#include <algorithm>
 #include <vector>
 #include <map>
 #include <list>
@@ -1498,53 +1499,10 @@ int isExtensionSupported(const char* extension)
 	return 0;
 }
 
-long fast_floor(float _f)
+long fast_floor(float value)
 {
-	DWORD dw = reinterpret_cast<DWORD&>(_f);
-	if (long(dw) < 0)
-	{
-		//
-		// For negative values.
-		//
-		dw &= 0x7FFFFFFF;
-		if (dw == 0)
-			return 0;
-
-		const int sh = 23 + 127 - (dw >> 23);
-		if (sh >= 24)
-			return -1;
-		else if (sh < 0)
-		{
-			// NOTE: precision is lost.
-			return -long((0x00800000 | (dw & 0x007FFFFF)) << (-sh));
-		}
-		else
-		{
-			if (dw & (0x007FFFFF >> (23 - sh)))
-				// NOTE: the number has fractional part.
-				return -long((0x00800000 | (dw & 0x007FFFFF)) >> sh) - 1;
-			else
-				// NOTE: the number is whole.
-				return -long((0x00800000 | (dw & 0x007FFFFF)) >> sh);
-		}
-	}
-	else
-	{
-		//
-		// For positive values.
-		//
-		if (dw == 0)
-			return 0;
-
-		const int sh = 23 + 127 - (dw >> 23);
-		if (sh >= 24)
-			return 0;
-		else if (sh < 0)
-			// NOTE: the precision is lost.
-			return (0x00800000 | (dw & 0x007FFFFF)) << (-sh);
-		else
-			return (0x00800000 | (dw & 0x007FFFFF)) >> sh;
-	}
+	if (!(value > -2e9f && value < 2e9f)) return 0;
+	return (long)std::floor(value);
 }
 
 void drawGrid(Vec2d* start, Vec2d* end, Vec2d* trans, float scale, float gridsize)

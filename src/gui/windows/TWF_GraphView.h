@@ -227,7 +227,6 @@ public:
 		else curx = 0;
 
 		float curx_old = 0;
-		int seg_id = 0;
 		for (auto seg = Graphmem.segs.rbegin(); seg != Graphmem.segs.rend(); ++seg)
 		{
 			curx_old = curx;
@@ -240,7 +239,6 @@ public:
 				ostep /= Graphmem.buf;
 				int id = curx / ostep;
 
-				//cout << "segment num: " << seg_id << endl;
 				//cout << "value num: " << id << endl;
 
 				if (((*seg).next == 0) && (id >= (*seg).values.size())) return -1;
@@ -286,7 +284,6 @@ public:
 				curx = (curx - ostep * (int)(curx / ostep)) / ostep;
 				return (val2 * curx + val1 * (1 - curx));
 			};
-			++seg_id;
 		};
 		return 0;
 	};
@@ -344,10 +341,6 @@ public:
 		update_time = 0;
 
 		mtype = -1;
-
-		TUI_Button* btn;
-		TUI_MenuButton* mbtn;
-		TUI_Menu* menu;
 
 		Panel = new TUI_MenuPanel(this);
 

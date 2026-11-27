@@ -271,7 +271,7 @@ public:
 
 	virtual void SetCaption(const char* caption)
 	{
-		caption = caption;
+		Frame->caption = caption;
 	};
 };
 

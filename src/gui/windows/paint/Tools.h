@@ -1,6 +1,7 @@
 class TPaintTool_Base
 {
 public:
+	virtual ~TPaintTool_Base() {}
 	Delegate FillCell;
 
 	virtual void StartPaint(Vec2i mpos) {};

@@ -57,11 +57,24 @@ if(NCAGE_O2)
 endif()
 
 if(NCAGE_SANITIZE)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+    message(WARNING "Apple clang's ASan runtime hangs at startup on recent macOS; configure with Homebrew LLVM (see README).")
+  endif()
   target_compile_options(ncage PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer -g)
   target_link_options(ncage PRIVATE -fsanitize=address,undefined)
 endif()
 
+if(APPLE AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  set_source_files_properties(src/platform/PlatformMac.mm PROPERTIES
+    COMPILE_OPTIONS "-fno-objc-msgsend-selector-stubs;-fno-objc-msgsend-class-selector-stubs")
+endif()
+
 target_include_directories(ncage PRIVATE src)
+
+target_compile_options(ncage PRIVATE -Wall -Wextra -Wno-sign-compare -Wno-unused-parameter)
+# Bounds-checked standard containers; violations stop the program instead of corrupting memory.
+target_compile_definitions(ncage PRIVATE
+  $<IF:$<CONFIG:Debug>,_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE,_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST>)
 target_link_libraries(ncage PRIVATE OpenGL::GL GLUT::GLUT GLEW::GLEW)
 
 if(APPLE)

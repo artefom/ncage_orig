@@ -3,6 +3,7 @@
 class IParBox_Parameter
 {
 public:
+	virtual ~IParBox_Parameter() {}
 	void* var_ptr;
 	void* copy_from;
 	const char* caption;

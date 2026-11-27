@@ -33,7 +33,6 @@ public:
 
 	void Init()
 	{
-		TUI_Button* btn;
 		int currentx = 0;
 		int maxy = 0;
 		for (auto& v : elms)

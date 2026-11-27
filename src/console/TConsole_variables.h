@@ -1,6 +1,7 @@
 class I_TConsole_Var
 {
 public:
+	virtual ~I_TConsole_Var() {}
 	const char* name;
 	void* val_ptr;
 	void* def_ptr;

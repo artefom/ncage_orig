@@ -36,7 +36,7 @@ TBaseEntity* TInstance::MakeInstance_orig(TBaseEntity* inst, int ID)
 	};
 	return cent;
 };
-TBaseEntity* TInstance::CreateByName(string name)
+TBaseEntity* TInstance::CreateByName(const string& name)
 {
 	for (size_t i = 1; i < names.size(); ++i)
 		if (names[i] == name) return CreateByID(i);
