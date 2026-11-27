@@ -35,7 +35,14 @@ public:
 
 	~TUI_Edit()
 	{
-		if (context_menu) context_menu->Suicide();
+		try
+		{
+			if (context_menu) context_menu->Suicide();
+		}
+		catch (...)
+		{
+			fputs("TUI_Edit: failed to release context menu\n", stderr);
+		}
 	};
 
 	virtual void OnDraw()
@@ -259,7 +266,7 @@ public:
 
 	inline void SetText(string itext)
 	{
-		text = itext;
+		text = std::move(itext);
 		if (cursor_pos < text.size()) cursor_pos = text.size();
 		if (selcursor_pos < text.size()) selcursor_pos = text.size();
 		OnTextChange();
@@ -304,7 +311,7 @@ public:
 			context_menu->sevents.Connect(HOOK_OnClick, this, &TUI_Edit::SetContext);
 			context_menu->SetPos(GPos1 + Vec2i(0, Size.y - 1));
 		};
-		context_menu->AddButton(text);
+		context_menu->AddButton(std::move(text));
 	};
 
 	virtual void ClearContext()

@@ -40,7 +40,7 @@ public:
 		//ptr = new TShared_ptr(0);
 	}
 
-	TSpawner(TSpawner& cpy)
+	TSpawner(TSpawner& cpy) : TBaseSingleCell() // NOLINT(bugprone-copy-constructor-init)
 	{
 		InitColor(colorID);
 		radius = cpy.radius;

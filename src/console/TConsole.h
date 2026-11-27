@@ -72,7 +72,7 @@ public:
 		infile.close();
 	};
 
-	bool ProcessCommand(string cmd, bool annotations)
+	bool ProcessCommand(const string& cmd, bool annotations)
 	{
 		char command[256];
 		command[0] = 0;
@@ -162,14 +162,14 @@ public:
 		functions[name] = TC_Universal(func);
 	}
 
-	void EnterText(string text)
+	void EnterText(const string& text)
 	{
 		AddText(text);
 		flush();
 		ProcessCommand(text, true);
 	};
 
-	void AddText(string text)
+	void AddText(const string& text)
 	{
 		size_t found_last = 0;
 		size_t found = text.find_first_of('\n');

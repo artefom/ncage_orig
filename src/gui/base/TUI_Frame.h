@@ -22,7 +22,14 @@ public:
 	virtual ~TUI_Frame()
 	{
 		// Free the memory;
-		if (texture) glDeleteTextures(1, &texture);
+		try
+		{
+			if (texture) glDeleteTextures(1, &texture);
+		}
+		catch (...)
+		{
+			fputs("TUI_Frame: failed to release texture\n", stderr);
+		}
 		if (fbo) glDeleteFramebuffers(1, &fbo);
 		//if ( IsBuffering() ) delete draw_ref;
 	};

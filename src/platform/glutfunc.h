@@ -622,8 +622,8 @@ void drawtext(GLfloat x, GLfloat y, const char* text)
 	glPopMatrix();
 }
 inline void drawtext(Vec2i pos, const char* text) { drawtext(pos.x, pos.y, text); };
-inline void drawtext(GLfloat x, GLfloat y, string text) { drawtext(x, y, text.c_str()); };
-inline void drawtext(Vec2i pos, string text) { drawtext(pos.x, pos.y, text.c_str()); };
+inline void drawtext(GLfloat x, GLfloat y, const string& text) { drawtext(x, y, text.c_str()); };
+inline void drawtext(Vec2i pos, const string& text) { drawtext(pos.x, pos.y, text.c_str()); };
 
 void drawtext(GLfloat x, GLfloat y, const char* text, int bound)
 {
@@ -644,8 +644,8 @@ void drawtext(GLfloat x, GLfloat y, const char* text, int bound)
 	};
 	glPopMatrix();
 }
-inline void drawtext(Vec2i pos, string text, int bound) { drawtext(pos.x, pos.y, text.c_str(), bound); };
-inline void drawtext(GLfloat x, GLfloat y, string text, int bound) { drawtext(x, y, text.c_str(), bound); };
+inline void drawtext(Vec2i pos, const string& text, int bound) { drawtext(pos.x, pos.y, text.c_str(), bound); };
+inline void drawtext(GLfloat x, GLfloat y, const string& text, int bound) { drawtext(x, y, text.c_str(), bound); };
 /*
 void drawtext(GLfloat x, GLfloat y, char *text) // Prints text
 {
@@ -935,10 +935,10 @@ public:
 };
 
 
-char BRDRES_SIDE_LEFT = 1;
-char BRDRES_SIDE_TOP = 2;
-char BRDRES_SIDE_RIGHT = 4;
-char BRDRES_SIDE_BOTTOM = 8;
+short BRDRES_SIDE_LEFT = 1;
+short BRDRES_SIDE_TOP = 2;
+short BRDRES_SIDE_RIGHT = 4;
+short BRDRES_SIDE_BOTTOM = 8;
 
 brdres DistFromBoarder_Square(Vec2d p1, Vec2d p2, Vec2d p3 /* mouse pos */)
 {
@@ -1131,9 +1131,9 @@ char* itoch(int num, char* newchar)
 
 	if (num == 0)
 	{
-		char* result = new char;
-		*result = '0';
-		return result;
+		newchar[0] = '0';
+		newchar[1] = 0;
+		return newchar;
 	}
 	int num2 = num;
 	for (size = 0; num2 >= 1; size++) num2 = (int)(num2 * 0.1);
@@ -1332,6 +1332,8 @@ public:
 	TexturesInfo()
 	{
 		texture = 0;
+		count = 0;
+		bpp = 0;
 	};
 };
 
@@ -1412,7 +1414,7 @@ public:
 				return;
 			}
 			NcBmpFileHeader* fileheader = static_cast<NcBmpFileHeader*>(data);
-			NcBmpInfoHeader* header = static_cast<NcBmpInfoHeader*>((void*)((char*)data + sizeof(NcBmpFileHeader)));
+			NcBmpInfoHeader* header = reinterpret_cast<NcBmpInfoHeader*>((char*)data + sizeof(NcBmpFileHeader));
 			glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
 			Size.x = header->biWidth;

@@ -122,7 +122,7 @@ public:
 
 	virtual void SetCaption(string text)
 	{
-		button->SetCaption(text);
+		button->SetCaption(std::move(text));
 	};
 
 	virtual void Show()

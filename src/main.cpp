@@ -245,6 +245,7 @@ idle(void)
 
 /* Program entry point */
 int main(int argc, char* argv[])
+try
 {
 #ifndef _WIN32
 	if (!Platform_ChdirToResources())
@@ -352,9 +353,9 @@ int main(int argc, char* argv[])
 	mbtn->SetCaption((char*)"File");
 	mbtn->AutoSize();
 	menu = mbtn->menu;
-	btn = menu->AddButton((char*)"Open");
-	btn = menu->AddButton((char*)"Save");
-	btn = menu->AddButton((char*)"...");
+	menu->AddButton((char*)"Open");
+	menu->AddButton((char*)"Save");
+	menu->AddButton((char*)"...");
 	menu->Init();
 
 	mbtn = new TUI_MenuButton(panel);
@@ -378,6 +379,16 @@ int main(int argc, char* argv[])
 	Console.ProcessCommandsFromFile("parameters.cfg");
 	glutMainLoop();
 	return EXIT_SUCCESS;
+}
+catch (const std::exception& e)
+{
+	fprintf(stderr, "fatal: %s\n", e.what());
+	return EXIT_FAILURE;
+}
+catch (...)
+{
+	fprintf(stderr, "fatal: unknown exception\n");
+	return EXIT_FAILURE;
 }
 
 Vec2i Console_pos = 100;

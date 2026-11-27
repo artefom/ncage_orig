@@ -125,7 +125,6 @@ public:
 	{
 		//events.Call(HOOK_G_OnPreWorldCleanup);
 		ui_events.SingleCall(&TUI_Childless::Global_Hooks_Storage, HOOK_G_OnPreWorldCleanup);
-		int size_before = thinkers.size();
 		TBaseEntity** ptr = &thinkers[0];
 		TBaseEntity** end = &thinkers[0] + thinkers.size();
 		while (ptr != end)
@@ -275,22 +274,9 @@ void TWorld::Think()
 
 	begin_size = thinkers.capacity();
 	auto part1 = &thinkers[0];
-	auto part2 = &thinkers[0] + (int)(thinkers.size() * 0.25);
-	auto part3 = &thinkers[0] + (int)(thinkers.size() * 0.5);
-	auto part4 = &thinkers[0] + (int)(thinkers.size() * 0.75);
 	auto part5 = &thinkers[0] + (int)(thinkers.size() * 1.00);
 
 	thinkers_seg(part1, part5);
-	return;
-	thread thread1(thinkers_seg, part1, part2);
-	thread thread2(thinkers_seg, part2, part3);
-	thread thread3(thinkers_seg, part3, part4);
-	thread thread4(thinkers_seg, part4, part5);
-
-	thread1.join();
-	thread2.join();
-	thread3.join();
-	thread4.join();
 }
 #define Hook(name, class, method)                                                                      \
 	namespace name##class##method                                                                      \

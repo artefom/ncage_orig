@@ -19,11 +19,12 @@ public:
 	{
 		ID = -1;
 		flags = 0;
+		ID_array = 0;
 	}
 
 	inline virtual ~TBaseEntity()
 	{
-		if (ID != -1) ID_array->at(ID) = dummy;
+		if (ID >= 0 && ID_array && ID < (int)ID_array->size()) (*ID_array)[ID] = dummy;
 	}
 
 	virtual void Think() {

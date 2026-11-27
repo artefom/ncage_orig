@@ -19,8 +19,9 @@ public:
 
 		float d_ang = angle - (int)floor((angle - M_PI_8) / M_PI_4) * M_PI_4;
 		glBegin(GL_LINES);
-		for (float ang = d_ang; ang >= -M_PI_2; ang -= M_PI_4)
+		for (int i = 0; d_ang - i * M_PI_4 >= -M_PI_2; ++i)
 		{
+			float ang = d_ang - i * M_PI_4;
 			glColor(UI_BG_Bright * cos(ang) + UI_BG_Medium * (1 - cos(ang)));
 			line = mid - sin(ang) * mid;
 			glVertex2f(0, line);

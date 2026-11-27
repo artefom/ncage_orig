@@ -46,7 +46,7 @@ public:
 	virtual void AddButton(string text)
 	{
 		TUI_Button* btn = new TUI_Button(this);
-		btn->SetCaption(text);
+		btn->SetCaption(std::move(text));
 		btn->sevents.Connect(HOOK_OnClick, this, &TUI_MenuContext_Simple::SetContext);
 		btn->SetArgument((int)(buttons.size() - 1));
 		btns.push_back(btn);
@@ -112,7 +112,14 @@ public:
 
 	~TUI_ContextButton()
 	{
-		KillContextMenu();
+		try
+		{
+			KillContextMenu();
+		}
+		catch (...)
+		{
+			fputs("TUI_ContextButton: failed to release context menu\n", stderr);
+		}
 	}
 
 	virtual void SetOrientation(char orient)

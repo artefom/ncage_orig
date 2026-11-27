@@ -136,8 +136,6 @@ public:
 		float curx;
 		if ((delay != 0) && Simulating) curx = Size.x - step * ((float)(GameTime() - lastupdate) / delay);
 		else curx = Size.x;
-		int bottom = Size.y - offset;
-		int size = Size.y - offset;
 		float ostep = step; // step with offset;
 		maximum = GetMaxValue();
 		glColor(UI_Text_Medium);

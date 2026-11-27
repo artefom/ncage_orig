@@ -30,7 +30,7 @@ public:
 		detector = 0;
 		light = 0;
 
-		SetOrientation(0);
+		TUI_Button::SetOrientation(0);
 	}
 
 	virtual ~TUI_Button()
@@ -116,7 +116,7 @@ public:
 
 	virtual void SetCaption(string text)
 	{
-		caption = text;
+		caption = std::move(text);
 		textwidth = GetTextWidth(caption.c_str());
 		Update();
 	}
