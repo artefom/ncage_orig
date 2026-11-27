@@ -20,10 +20,10 @@ class TSeed : public TBaseSingleCell
 		{
 			if (GameTime() < nextdup) return;
 			Vec2i nvec;
-			nvec.x = (random()&7)+1;
-			nvec.y = (random()&7)+1;
-			if (random()&1 == 1) nvec.x = -nvec.x;
-			if (random()&1 == 1) nvec.y = -nvec.y;
+			nvec.x = (fr_random()&7)+1;
+			nvec.y = (fr_random()&7)+1;
+			if (fr_random()&1 == 1) nvec.x = -nvec.x;
+			if (fr_random()&1 == 1) nvec.y = -nvec.y;
 			nvec+=Position;
 			if (!World.GetCellContent( World.BoundsClamp_cheap(nvec) ))
 			{

@@ -1,4 +1,5 @@
 #include <Platform.h>
+#include <stdint.h>
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -527,11 +528,43 @@ int CountCharsToEnd(int bound, const char* itext)
     return (int)(text-itext);
 };
 
+// Portable replacement for freeglut's glutBitmapString (absent from Apple GLUT).
+// Like freeglut's, a '\n' moves the raster position back to the starting x
+// and down one line of the font's height.
+inline void glutBitmapStringPortable(void* font, const char* text)
+{
+	if (!text) return;
+	// Line heights as used by freeglut for the standard bitmap fonts.
+	GLfloat lineh = (font == GLUT_BITMAP_8_BY_13)        ? 14.0f
+	              : (font == GLUT_BITMAP_9_BY_15)        ? 16.0f
+	              : (font == GLUT_BITMAP_TIMES_ROMAN_10) ? 14.0f
+	              : (font == GLUT_BITMAP_TIMES_ROMAN_24) ? 29.0f
+	              : (font == GLUT_BITMAP_HELVETICA_10)   ? 14.0f
+	              : (font == GLUT_BITMAP_HELVETICA_12)   ? 16.0f
+	              : (font == GLUT_BITMAP_HELVETICA_18)   ? 23.0f
+	              : 16.0f;
+	GLfloat linew = 0;
+	for (; *text; ++text)
+	{
+		if (*text == '\n')
+		{
+			// Relative raster move, as freeglut does: back to line start, down one line.
+			glBitmap(0, 0, 0, 0, -linew, -lineh, NULL);
+			linew = 0;
+		}
+		else
+		{
+			glutBitmapCharacter(font, (unsigned char)*text);
+			linew += glutBitmapWidth(font, (unsigned char)*text);
+		}
+	}
+}
+
 void drawtext(GLfloat x, GLfloat y, const char *text)
 {
 	glPushMatrix();
 		glRasterPos2i(x,y);
-		glutBitmapString( MainFont , (unsigned const char*)(text) );
+		glutBitmapStringPortable( MainFont , text );
 	glPopMatrix();
 }
 inline void drawtext(Vec2i pos, char* text) {drawtext(pos.x,pos.y,text);};
@@ -1034,13 +1067,15 @@ inline void glScale(float scale)
 	glScalef(scale,scale,1);
 }
 
-static unsigned long FAST_RAND_X=123456789, FAST_RAND_Y=362436069, FAST_RAND_Z=521288629, FAST_RAND_T;
+static uint32_t FAST_RAND_X=123456789, FAST_RAND_Y=362436069, FAST_RAND_Z=521288629, FAST_RAND_T;
 void fr_randomize()
 {
 	FAST_RAND_Y=rand(); 
 	FAST_RAND_Z=rand();	
 };
-unsigned long random(void) {          //period 2^96-1
+// xorshift96; renamed from random() to avoid clashing with POSIX random().
+// State is uint32_t so the sequence matches the original 32-bit build.
+uint32_t fr_random(void) {          //period 2^96-1
     FAST_RAND_X ^= FAST_RAND_X << 16;
     FAST_RAND_X ^= FAST_RAND_X >> 5;
     FAST_RAND_X ^= FAST_RAND_X << 1;
@@ -1055,7 +1090,7 @@ unsigned long random(void) {          //period 2^96-1
 
 inline float random1()
 {
-	return (float)(random()&2047)/2047;
+	return (float)(fr_random()&2047)/2047;
 };
 
 class MouseRes
@@ -1077,7 +1112,7 @@ class MouseRes
 
 char* readfile(char* filename, int& length)
 {
-	ifstream file(filename);
+	ifstream file(filename, ios::in | ios::binary);
 	if (!file.is_open()) {length = 0; return 0;};
 	long begin = file.tellg();
   	file.seekg (0, ios::end);
@@ -1156,6 +1191,35 @@ class TexturesInfo
 };
 
 map<string, TexturesInfo > textures; // stores textures and their usage; where int - count of textures in use;
+// Portable BMP headers (layout of Win32 BITMAPFILEHEADER / BITMAPINFOHEADER).
+// Fields are little-endian on disk; every supported target is little-endian.
+#pragma pack(push, 1)
+struct NcBmpFileHeader
+{
+	uint16_t bfType;
+	uint32_t bfSize;
+	uint16_t bfReserved1;
+	uint16_t bfReserved2;
+	uint32_t bfOffBits;
+};
+struct NcBmpInfoHeader
+{
+	uint32_t biSize;
+	int32_t  biWidth;
+	int32_t  biHeight;
+	uint16_t biPlanes;
+	uint16_t biBitCount;
+	uint32_t biCompression;
+	uint32_t biSizeImage;
+	int32_t  biXPelsPerMeter;
+	int32_t  biYPelsPerMeter;
+	uint32_t biClrUsed;
+	uint32_t biClrImportant;
+};
+#pragma pack(pop)
+static_assert(sizeof(NcBmpFileHeader) == 14, "BMP file header must be 14 bytes");
+static_assert(sizeof(NcBmpInfoHeader) == 40, "BMP info header must be 40 bytes");
+
 class TBitmapTex
 {
 	private:
@@ -1192,8 +1256,15 @@ class TBitmapTex
 	    		string newfilename = string("./Textures/") + filename + ".bmp";
 	    		GLvoid* data = readfile((char*)(newfilename.c_str()),length);
 	    		if (data == 0) {cout << "texture " << filename << " not found." << endl; texture = 0; return;};
-	    		tagBITMAPFILEHEADER* fileheader = static_cast<tagBITMAPFILEHEADER*>(data);
-	    		BITMAPINFOHEADER* header = static_cast<BITMAPINFOHEADER*>((void*)( (char*)data+14 ));
+	    		if (length < (int)(sizeof(NcBmpFileHeader)+sizeof(NcBmpInfoHeader)) || ((char*)data)[0] != 'B' || ((char*)data)[1] != 'M')
+	    		{
+	    			cout << "texture " << filename << " is not a valid BMP." << endl;
+	    			delete[] (char*)data; texture = 0; return;
+	    		}
+	    		NcBmpFileHeader* fileheader = static_cast<NcBmpFileHeader*>(data);
+	    		NcBmpInfoHeader* header = static_cast<NcBmpInfoHeader*>((void*)( (char*)data+sizeof(NcBmpFileHeader) ));
+	    		// BMP rows are 4-byte aligned, matching GL's default GL_UNPACK_ALIGNMENT.
+	    		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 	    		
 	    		Size.x = header->biWidth;
 	    		Size.y = header->biHeight;
@@ -1203,6 +1274,7 @@ class TBitmapTex
 	    			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, header->biWidth, header->biHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, ((char*)data+fileheader->bfOffBits) );
 	    		else
 	    			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, header->biWidth, header->biHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, ((char*)data+fileheader->bfOffBits) );
+	    		delete[] (char*)data;
 	    		tex_it->second.texture = texture;
 	    		tex_it->second.Size = Size;
 	    		tex_it->second.bpp = bpp;

@@ -298,14 +298,14 @@ main(int argc, char *argv[])
     {
     	int size = 25;
     	char* name = new char[size];
-    	for (int i = 5; i != size; ++i) name[i] = (random()%10)+'0';
+    	for (int i = 5; i != size; ++i) name[i] = (fr_random()%10)+'0';
     	name[0] = 't';
     	name[1] = 'e';
     	name[2] = 's';
     	name[3] = 't';
     	name[4] = '_';
     	name[size-1] = 0;
-    	Console.RegisterVar( random() , name);	
+    	Console.RegisterVar( fr_random() , name);	
     }
     Console.Init();
     World.Init();

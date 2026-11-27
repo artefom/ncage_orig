@@ -63,7 +63,7 @@ class TSpawner : public TBaseSingleCell
 			{
 				//if (ptr->ptr_count < spawner_food_max) 
 				//{
-					//float angle = (float)(random()&2047)*0.00306790425;
+					//float angle = (float)(fr_random()&2047)*0.00306790425;
 					//float dist = distribution(generator);
 					//Vec2i spos( sin(angle)*dist , cos(angle)*dist );
 					Vec2i spos(distribution(generator),distribution(generator));
