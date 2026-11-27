@@ -17,49 +17,49 @@ find_package(GLUT REQUIRED)
 find_package(GLEW REQUIRED)
 
 # Files the game opens at runtime.
-set(NCAGE_RESOURCE_FILES old/shader.txt old/parameters.cfg)
-file(GLOB NCAGE_TEXTURES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/old/Textures/*.bmp")
+set(NCAGE_RESOURCE_FILES resources/shader.txt resources/parameters.cfg)
+file(GLOB NCAGE_TEXTURES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/resources/textures/*.bmp")
 
 if(APPLE AND NCAGE_BUNDLE)
-  add_executable(ncage MACOSX_BUNDLE old/main.cpp ${NCAGE_RESOURCE_FILES} ${NCAGE_TEXTURES})
+  add_executable(ncage MACOSX_BUNDLE src/main.cpp ${NCAGE_RESOURCE_FILES} ${NCAGE_TEXTURES})
   set_source_files_properties(${NCAGE_RESOURCE_FILES}
     PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   set_source_files_properties(${NCAGE_TEXTURES}
-    PROPERTIES MACOSX_PACKAGE_LOCATION Resources/Textures)
+    PROPERTIES MACOSX_PACKAGE_LOCATION Resources/textures)
   set_target_properties(ncage PROPERTIES
     OUTPUT_NAME NCage
-    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/old/Info.plist.in"
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/Info.plist.in"
     MACOSX_BUNDLE_BUNDLE_NAME NCage
     MACOSX_BUNDLE_GUI_IDENTIFIER org.ncage.NCage
     MACOSX_BUNDLE_BUNDLE_VERSION 1.0
     MACOSX_BUNDLE_SHORT_VERSION_STRING 1.0)
 else()
-  add_executable(ncage old/main.cpp)
+  add_executable(ncage src/main.cpp)
   # Plain build: copy the resources next to the binary.
   add_custom_command(TARGET ncage POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:ncage>/Textures"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:ncage>/textures"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
       ${NCAGE_RESOURCE_FILES} "$<TARGET_FILE_DIR:ncage>"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-      ${NCAGE_TEXTURES} "$<TARGET_FILE_DIR:ncage>/Textures"
+      ${NCAGE_TEXTURES} "$<TARGET_FILE_DIR:ncage>/textures"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     VERBATIM)
 endif()
 
 # Last-resort fallback for running a binary whose resources weren't copied.
 target_compile_definitions(ncage PRIVATE
-  NCAGE_SOURCE_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/old")
+  NCAGE_SOURCE_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
 
 if(NCAGE_O2)
   target_compile_options(ncage PRIVATE -O2)
 endif()
 
-target_include_directories(ncage PRIVATE old)
+target_include_directories(ncage PRIVATE src)
 target_link_libraries(ncage PRIVATE OpenGL::GL GLUT::GLUT GLEW::GLEW)
 
 if(APPLE)
   enable_language(OBJCXX)
-  target_sources(ncage PRIVATE old/PlatformMac.mm)
+  target_sources(ncage PRIVATE src/platform/PlatformMac.mm)
   target_link_libraries(ncage PRIVATE "-framework Cocoa")
 endif()
 

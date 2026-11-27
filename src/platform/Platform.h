@@ -65,7 +65,7 @@
 		return slash == std::string::npos ? std::string(".") : path.substr(0, slash);
 	}
 
-	// Makes the folder holding shader.txt, Textures/ and parameters.cfg the working directory; false if none is found.
+	// Makes the folder holding shader.txt, textures/ and parameters.cfg the working directory; false if none is found.
 	inline bool Platform_ChdirToResources()
 	{
 		std::string exeDir = Platform_ExecutableDir();

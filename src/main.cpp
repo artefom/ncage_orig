@@ -1,18 +1,18 @@
 #include <random>
 
-#include <glutfunc.h>
+#include <platform/glutfunc.h>
 
 #include <typeinfo>
 
-#include <MultiDelegate.h>
+#include <core/MultiDelegate.h>
 
-#include <Delegate.h>
+#include <core/Delegate.h>
 
-#include <Callback.h>
+#include <core/Callback.h>
 
-#include <SpecializedEvents.h>
+#include <core/SpecializedEvents.h>
 
-#include <Entities/TBaseEntity.h>
+#include <world/entities/TBaseEntity.h>
 
 #define Debugging
 
@@ -122,9 +122,9 @@ int gametime = 0;
 int CurTime() {return glutGet(GLUT_ELAPSED_TIME);};
 int GameTime() {return gametime;};
 
-#include <GUI/Base/TUI_Childless.h>
-#include <TWorld.h>
-#include <CustomFunctions.h>
+#include <gui/base/TUI_Childless.h>
+#include <world/TWorld.h>
+#include <core/CustomFunctions.h>
 
 void KeySpecialDown( int key, int x, int y);
 void KeySpecialUp( int key, int x, int y);
@@ -250,7 +250,7 @@ main(int argc, char *argv[])
 {
 #ifndef _WIN32
 	if (!Platform_ChdirToResources())
-		cerr << "warning: shader.txt/Textures/parameters.cfg not found; using current directory" << endl;
+		cerr << "warning: shader.txt/textures/parameters.cfg not found; using current directory" << endl;
 #endif
 	TDebug_initialized = 1234567890;
 #ifdef Debugging

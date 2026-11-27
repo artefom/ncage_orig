@@ -1,4 +1,4 @@
-#include <GUI/Windows/PaintMenu/Tools.h>
+#include <gui/windows/paint/Tools.h>
 class TWF_PaintMenu : public TUI_WFrame
 {
 	public:

@@ -1,4 +1,4 @@
-#include <Platform.h>
+#include <platform/Platform.h>
 #include <stdint.h>
 
 #include <stdarg.h>
@@ -1260,7 +1260,7 @@ class TBitmapTex
 	    		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
 	    		
 	    		int length = 0;
-	    		string newfilename = string("./Textures/") + filename + ".bmp";
+	    		string newfilename = string("./textures/") + filename + ".bmp";
 	    		GLvoid* data = readfile((char*)(newfilename.c_str()),length);
 	    		if (data == 0) {cout << "texture " << filename << " not found." << endl; texture = 0; return;};
 	    		if (length < (int)(sizeof(NcBmpFileHeader)+sizeof(NcBmpInfoHeader)) || ((char*)data)[0] != 'B' || ((char*)data)[1] != 'M')

@@ -7,8 +7,20 @@ OpenGL/GLUT and has an in-game GUI (paint tools, property and graph windows,
 neural-net viewer) plus a console whose start-up commands come from
 `parameters.cfg`.
 
-The source is in `old/`; the whole program is a single translation unit
-(`old/main.cpp`).
+## Layout
+
+- `src/main.cpp` compiles the whole game, pulling in the rest through
+  `src/Include.h`; on macOS `src/platform/PlatformMac.mm` is built beside it.
+- `src/core/`: delegates, events, debug and memory tracking.
+- `src/platform/`: GL/GLUT helpers and the per-platform layer.
+- `src/console/`: the in-game console, its variables, functions and scripts.
+- `src/world/`: the cell world; `src/world/entities/` holds what lives in it.
+- `src/nnet/`: the bots' neural networks.
+- `src/gui/`: the in-game GUI toolkit (`base/`, `elements/`) and its windows.
+- `resources/`: files the game opens at runtime.
+- `art/`: Photoshop sources for the textures.
+- `legacy/windows/`: the Dev-C++/MinGW build files (freeglut + GLEW). They are
+  not maintained.
 
 ## Building on macOS (Apple Silicon or Intel)
 
@@ -26,8 +38,8 @@ cmake -S . -B build
 cmake --build build
 ```
 
-This produces `build/NCage.app` with `shader.txt`, `parameters.cfg` and
-`Textures/*.bmp` in `Contents/Resources`.
+This produces `build/NCage.app` with `resources/` copied into
+`Contents/Resources`.
 
 CMake options:
 
@@ -45,8 +57,3 @@ build/NCage.app/Contents/MacOS/NCage
 
 It can be launched from any working directory. On Retina displays it renders at
 1x and macOS scales it up.
-
-## Windows (legacy)
-
-`old/Makefile.win` and `old/NCage.dev` are the Dev-C++/MinGW build files
-(freeglut + GLEW). They are not maintained.

@@ -255,7 +255,7 @@ void UpdateMouseCursor()
 	cur_update = 1;
 }
 
-#include <UIEvents.h>
+#include <core/UIEvents.h>
 
 
 UIEvents TUI_Childless::events; // you can switch it, seamlessly (almost)

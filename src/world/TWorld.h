@@ -17,7 +17,7 @@ unsigned char class::colorID = ReserveColor( IRGBA(r,g,b,255) );
 
 #include <thread>
 
-#include <TWorld_Base.h>
+#include <world/TWorld_Base.h>
 
 #define GLUT_DRAG_BUTTON GLUT_MIDDLE_BUTTON
 class TWorld : public TWorld_Base

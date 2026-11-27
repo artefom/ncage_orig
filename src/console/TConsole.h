@@ -5,8 +5,8 @@ const unsigned short TC_ARG_FLOAT = 3;
 const unsigned short TC_ARG_CHAR = 4;
 const unsigned short TC_ARG_COLOR = 5;
 
-#include <TConsole_variables.h>
-#include <TConsole_functions.h>
+#include <console/TConsole_variables.h>
+#include <console/TConsole_functions.h>
 
 class TC_Ptr {
 public:
@@ -266,5 +266,5 @@ void Test_valSet() {
 
 int &test_val = Console.RegisterVar(314, "test_val", &Test_valSet);
 
-#include <TConsole_scripts.h>
+#include <console/TConsole_scripts.h>
 
