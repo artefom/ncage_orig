@@ -1,7 +1,4 @@
-#include <C:/Dev-Cpp5.4/mingw32/include/GL/glew.h>
-#include <GL/gl.h>
-#include <C:\Dev-Cpp5.4\mingw32\i686-w64-mingw32\include\GL\freeglut.h>
-#include <C:\Dev-Cpp5.4\mingw32\i686-w64-mingw32\include\GL\freeglut_ext.h>
+#include <Platform.h>
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -14,12 +11,9 @@
 #include <map>
 #include <list>
 #include <string.h>
-#include <Winuser.h>
 #include <time.h>
 
 #include <stdlib.h>
-#include <C:\Dev-Cpp5.4\mingw32\i686-w64-mingw32\include\AL/al.h>
-#include <C:\Dev-Cpp5.4\mingw32\i686-w64-mingw32\include\AL/alut.h>
 
 //#include <C:\Dev-Cpp5.4\mingw32\i686-w64-mingw32\include\FTGL/ftgl.h>
 
