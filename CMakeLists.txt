@@ -4,6 +4,7 @@ project(ncage CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
@@ -65,4 +66,30 @@ endif()
 
 if(APPLE)
   target_compile_definitions(ncage PRIVATE GL_SILENCE_DEPRECATION)
+endif()
+
+find_program(CLANG_FORMAT clang-format HINTS /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin)
+find_program(CLANG_TIDY clang-tidy HINTS /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin)
+file(GLOB_RECURSE NCAGE_SOURCES CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.mm")
+
+if(CLANG_FORMAT)
+  add_custom_target(format
+    COMMAND ${CLANG_FORMAT} -i --style=file ${NCAGE_SOURCES}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
+  add_custom_target(format-check
+    COMMAND ${CLANG_FORMAT} --dry-run --Werror --style=file ${NCAGE_SOURCES}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
+endif()
+
+if(CLANG_TIDY)
+  set(NCAGE_TIDY_UNITS src/main.cpp)
+  if(APPLE)
+    list(APPEND NCAGE_TIDY_UNITS src/platform/PlatformMac.mm)
+  endif()
+  add_custom_target(lint
+    COMMAND ${CLANG_TIDY} -p "${CMAKE_BINARY_DIR}" --quiet ${NCAGE_TIDY_UNITS}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
 endif()

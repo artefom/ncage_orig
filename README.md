@@ -47,6 +47,24 @@ CMake options:
   resources next to it instead.
 - `-DNCAGE_O2=OFF` drops `-O2`.
 
+## Formatting and linting
+
+Both tools come from Homebrew LLVM (`brew install llvm`); CMake finds them
+without adding LLVM to `PATH`.
+
+```sh
+cmake --build build --target format        # rewrite src/ in place
+cmake --build build --target format-check  # fail if anything is unformatted
+cmake --build build --target lint          # clang-tidy
+```
+
+The style is `.clang-format` and the checks are `.clang-tidy`. To keep
+`git blame` past the one-time reformat:
+
+```sh
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 ## Running
 
 ```sh
