@@ -1,4 +1,4 @@
-#include<sstream>
+#include <sstream>
 
 #include <console/TConsole.h>
 
@@ -40,7 +40,6 @@
 #include <world/entities/TBaseSingleCell.h>
 
 
-
 #include <nnet/Neurons.h>
 #include <nnet/NNetwork.h>
 #include <gui/windows/TWF_NRender.h>
@@ -60,4 +59,3 @@
 #include <gui/windows/TWF_GraphView.h>
 #include <gui/windows/TWF_Console.h>
 #include <gui/windows/TWF_Properties.h>
-

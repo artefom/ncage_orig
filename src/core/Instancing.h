@@ -1,7 +1,7 @@
 const int Instance_SingleCellCount = 6;
 class TInstance
 {
-	public:
+public:
 	vector<string> names;
 	TInstance()
 	{
@@ -15,10 +15,10 @@ class TInstance
 	};
 	TBaseEntity* CreateByID(int ID);
 	TBaseEntity* MakeInstance_orig(TBaseEntity* inst, int ID);
-	TBaseEntity* CreateByName( string name );
+	TBaseEntity* CreateByName(string name);
 	void FillContext_SingleCell(TUI_ContextButton* cbtn);
-	void FillInstance_SingleCell( TBaseSingleCell* instances[] );
+	void FillInstance_SingleCell(TBaseSingleCell* instances[]);
 };
 TInstance Instance;
 
-#define MakeInstance(x, y) ((__file2__=__FILE__,__line2__=__LINE__) && 0 ? NULL : Instance.MakeInstance_orig(x,y))
+#define MakeInstance(x, y) ((__file2__ = __FILE__, __line2__ = __LINE__) && 0 ? NULL : Instance.MakeInstance_orig(x, y))

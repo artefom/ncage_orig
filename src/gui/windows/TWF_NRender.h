@@ -1,6 +1,6 @@
 class TUI_NRenderFrame : public TUI_SimpleFrame
 {
-	public:
+public:
 	//TNNetwork* network;
 	TBaseEntity* monitor_ent;
 	int monitor_id;
@@ -10,22 +10,22 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 	//TNeuron* dragner;
 	Vec2d dragner_oldpos1;
 	Vec2d dragner_oldpos2;
-    float absgridsize;
-    float gridsize;
-    float SCALE;
-    float SCALE_MIN;
-    float SCALE_MAX;
-    float grid_min_scale;
-        
-    Vec2d TRANS;
-    int highlighteach;
+	float absgridsize;
+	float gridsize;
+	float SCALE;
+	float SCALE_MIN;
+	float SCALE_MAX;
+	float grid_min_scale;
 
-    IRGB gridcolor;
-    IRGB highlightcolor;
-    
-    float radius;
-    float scale;
-    
+	Vec2d TRANS;
+	int highlighteach;
+
+	IRGB gridcolor;
+	IRGB highlightcolor;
+
+	float radius;
+	float scale;
+
 	TUI_NRenderFrame(TUI_ParentLess* parent) : TUI_SimpleFrame(parent)
 	{
 		EnableGlobalHooks();
@@ -35,17 +35,19 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 		drag = 0;
 		//dragner = 0;
 		simulating = 0;
-	    gridsize = 16;
-        highlighteach=4;
-        gridcolor = IRGB(100,230,50);
-        highlightcolor = IRGB(100,230,50);
-        grid_min_scale = 16;
-        SCALE = 0.5;
-        SCALE_MIN = 0.01; SCALE_MAX = 5; SCALE = 1;
-        absgridsize = gridsize*SCALE;
-        
-        //radius = TNeuron::size;
-        scale = 10;
+		gridsize = 16;
+		highlighteach = 4;
+		gridcolor = IRGB(100, 230, 50);
+		highlightcolor = IRGB(100, 230, 50);
+		grid_min_scale = 16;
+		SCALE = 0.5;
+		SCALE_MIN = 0.01;
+		SCALE_MAX = 5;
+		SCALE = 1;
+		absgridsize = gridsize * SCALE;
+
+		//radius = TNeuron::size;
+		scale = 10;
 	}
 	/*
 	void SetNetwork(TBaseEntity* ent, TNNetwork* net)
@@ -65,45 +67,56 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 	*/
 	virtual void OnDraw()
 	{
-    	float localgridsize;
-        //Size = Vector2d(ScrW,ScrH);
-        Vec2d pos,size;
-        pos = 0;
-        size = Size;
-        glColor(UI_BG_Medium);
-        drawrect(0,Size);
-        glBegin(GL_LINES);
-            
-            localgridsize = gridsize;
-                while(localgridsize*SCALE < grid_min_scale) {
-                    localgridsize*=2;
-                };
-            glColor(gridcolor, Clamp(SCALE*0.0625,0,0.5));
-            drawGrid(&pos,&size,&TRANS,SCALE,localgridsize);
-            
-                localgridsize = gridsize*16;
-                while(localgridsize*SCALE < grid_min_scale) {
-                    localgridsize*=2;
-                };
-            glColor(gridcolor, Clamp(SCALE*0.25,0,0.5));
-            drawGrid(&pos,&size,&TRANS,SCALE,localgridsize);
-            
-            localgridsize = gridsize*256;
-                while(localgridsize*SCALE < grid_min_scale) {
-                    localgridsize*=2;
-                };
-            glColor( gridcolor, Clamp(SCALE,0,0.5) );
-            drawGrid(&pos,&size,&TRANS,SCALE,localgridsize);
-            
-            
-            glColor(IRGBA(130,200,60,255));
-            if (TRANS.x > 0 & TRANS.x < ScrW) {glVertex2f(TRANS.x,Position.y); glVertex2f(TRANS.x,Size.y);};
-            if (TRANS.y > 0 & TRANS.y < ScrH) {glVertex2f(Position.x,TRANS.y); glVertex2f(Size.x,TRANS.y);};
-        glEnd();
-        
-        if (!IsValid()) return;
-        
-        if (simulating)	Simulate();
+		float localgridsize;
+		//Size = Vector2d(ScrW,ScrH);
+		Vec2d pos, size;
+		pos = 0;
+		size = Size;
+		glColor(UI_BG_Medium);
+		drawrect(0, Size);
+		glBegin(GL_LINES);
+
+		localgridsize = gridsize;
+		while (localgridsize * SCALE < grid_min_scale)
+		{
+			localgridsize *= 2;
+		};
+		glColor(gridcolor, Clamp(SCALE * 0.0625, 0, 0.5));
+		drawGrid(&pos, &size, &TRANS, SCALE, localgridsize);
+
+		localgridsize = gridsize * 16;
+		while (localgridsize * SCALE < grid_min_scale)
+		{
+			localgridsize *= 2;
+		};
+		glColor(gridcolor, Clamp(SCALE * 0.25, 0, 0.5));
+		drawGrid(&pos, &size, &TRANS, SCALE, localgridsize);
+
+		localgridsize = gridsize * 256;
+		while (localgridsize * SCALE < grid_min_scale)
+		{
+			localgridsize *= 2;
+		};
+		glColor(gridcolor, Clamp(SCALE, 0, 0.5));
+		drawGrid(&pos, &size, &TRANS, SCALE, localgridsize);
+
+
+		glColor(IRGBA(130, 200, 60, 255));
+		if (TRANS.x > 0 & TRANS.x < ScrW)
+		{
+			glVertex2f(TRANS.x, Position.y);
+			glVertex2f(TRANS.x, Size.y);
+		};
+		if (TRANS.y > 0 & TRANS.y < ScrH)
+		{
+			glVertex2f(Position.x, TRANS.y);
+			glVertex2f(Size.x, TRANS.y);
+		};
+		glEnd();
+
+		if (!IsValid()) return;
+
+		if (simulating) Simulate();
 		/*
         if (dragner) 
 		{
@@ -114,13 +127,13 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 			Update();
 		};
 		*/
-        float localscale = SCALE * scale;
+		float localscale = SCALE * scale;
 		glPushMatrix();
 		glTranslate(TRANS);
 		glScale(localscale);
-    	float val;
-    	glColor4f(1,1,1,0.5);
-    	/*
+		float val;
+		glColor4f(1, 1, 1, 0.5);
+		/*
     	for (TNeuron* ptr = network->neurons.begin, *end = network->neurons.capacity_end; ptr != end; ++ptr)
     	{
     		//for (auto &v : it->connections)
@@ -149,11 +162,11 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
     	return;
     	*/
 	};
-	
+
 	~TUI_NRenderFrame()
 	{
 	}
-	
+
 	void PreCleanup()
 	{
 		if (!array) return;
@@ -165,7 +178,7 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 			//network = 0;
 		};
 	};
-	
+
 	bool IsValid()
 	{
 		PreCleanup();
@@ -177,7 +190,7 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 	{
 		if (monitor_ent != 0) monitor_id = monitor_ent->ID;
 	};
-	
+
 	void OnMouseDown(MouseRes res)
 	{
 		/*
@@ -194,12 +207,12 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 		};
 		*/
 	}
-	
+
 	Vec2d WorldToLocal(Vec2d mpos)
 	{
-		return (mpos-TRANS)/(SCALE*scale);
+		return (mpos - TRANS) / (SCALE * scale);
 	};
-	
+
 	/*
 	void FindInCircle(vector<TNeuron*>& result, Vec2d point, float radius)
 	{
@@ -214,7 +227,7 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
     	};
 	};
 	*/
-	
+
 	void OnMouseUp(MouseRes res)
 	{
 		/*
@@ -224,65 +237,65 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
 		};
 		*/
 	}
-		
+
 	void OnMouseMove(MouseRes res)
 	{
 		if (drag)
 		{
-			TRANS+=res.pos;
+			TRANS += res.pos;
 			Update();
 		};
 	}
-		
-    void RESCALE(float a, Vec2i pos)
-    {
-        Vec2d mpos;
-        mpos = pos-TRANS;
-        Move( mpos*(1-Scale(a) ));
-    };
-    
-    
-    float Scale(float a) // returns clamped a (if Scale is maxed and a > 0 returns 0}
-    {
-		float new_SCALE = SCALE*a;
+
+	void RESCALE(float a, Vec2i pos)
+	{
+		Vec2d mpos;
+		mpos = pos - TRANS;
+		Move(mpos * (1 - Scale(a)));
+	};
+
+
+	float Scale(float a) // returns clamped a (if Scale is maxed and a > 0 returns 0}
+	{
+		float new_SCALE = SCALE * a;
 		Update();
 		if (new_SCALE > SCALE_MAX)
 		{
-			new_SCALE = SCALE_MAX/SCALE;
+			new_SCALE = SCALE_MAX / SCALE;
 			SCALE = SCALE_MAX;
-			absgridsize = SCALE*gridsize;
-			return new_SCALE;	
-		} else if (new_SCALE < SCALE_MIN)
+			absgridsize = SCALE * gridsize;
+			return new_SCALE;
+		}
+		else if (new_SCALE < SCALE_MIN)
 		{
-			new_SCALE = SCALE_MIN/SCALE;
+			new_SCALE = SCALE_MIN / SCALE;
 			SCALE = SCALE_MIN;
-			absgridsize = SCALE*gridsize;
-			return new_SCALE;	
+			absgridsize = SCALE * gridsize;
+			return new_SCALE;
 		};
 		SCALE = new_SCALE;
-    	absgridsize = SCALE*gridsize;
-    	return a;
-    }
-    
-    void Move(Vec2d delta)
-    {
-    	SetTrans(TRANS+delta);
-    }
-    
-    void SetTrans(Vec2d pos)
-    {
-    	TRANS = pos;
-    	sevents.Call(HOOK_OnDrag);
-    }
-    
-    void SetSimulate( bool sim )
-    {
-    	simulating = sim;
-    };
-    
-    void Simulate()
-    {
-    	/*
+		absgridsize = SCALE * gridsize;
+		return a;
+	}
+
+	void Move(Vec2d delta)
+	{
+		SetTrans(TRANS + delta);
+	}
+
+	void SetTrans(Vec2d pos)
+	{
+		TRANS = pos;
+		sevents.Call(HOOK_OnDrag);
+	}
+
+	void SetSimulate(bool sim)
+	{
+		simulating = sim;
+	};
+
+	void Simulate() {
+		/*
     	if (!network || monitor_ent == dummy) return;
     	float mass = 100;
     	float scale = 0.7;
@@ -334,72 +347,70 @@ class TUI_NRenderFrame : public TUI_SimpleFrame
     	for(ptr;ptr!=end;++ptr) {ptr->Velocity*=0.99; ptr->Position += ptr->Velocity*timescale;};
     	Update();
     	*/
-    };
+	};
 };
 
-UI_Hook(HOOK_G_OnPreWorldCleanup,TUI_NRenderFrame,PreCleanup);
-UI_Hook(HOOK_G_OnPostWorldCleanup,TUI_NRenderFrame,PostCleanup);
-UI_Hook(HOOK_OnMouseDown,TUI_NRenderFrame,OnMouseDown);
-UI_Hook(HOOK_OnMouseUp,TUI_NRenderFrame,OnMouseUp);
-UI_Hook(HOOK_OnMouseMove,TUI_NRenderFrame,OnMouseMove);
+UI_Hook(HOOK_G_OnPreWorldCleanup, TUI_NRenderFrame, PreCleanup);
+UI_Hook(HOOK_G_OnPostWorldCleanup, TUI_NRenderFrame, PostCleanup);
+UI_Hook(HOOK_OnMouseDown, TUI_NRenderFrame, OnMouseDown);
+UI_Hook(HOOK_OnMouseUp, TUI_NRenderFrame, OnMouseUp);
+UI_Hook(HOOK_OnMouseMove, TUI_NRenderFrame, OnMouseMove);
 
 class TWF_NRender : public TUI_WFrame
 {
-	public:
-		
-		TUI_NRenderFrame* RenderFrame;
-		TUI_MenuPanel* Panel;
-		
-		TUI_Button* rbtn;
-		TUI_Button* sbtn;
-		bool relaxing;
-		bool simulating;
-				
-		TWF_NRender(TUI_ParentLess* parent) : TUI_WFrame(parent)
-		{
-			relaxing = 0;
-			simulating = 0;
-			caption = "NView";
-			bstyle = 3;
-			RenderFrame = new TUI_NRenderFrame(this);
-			
-			
-			Panel = new TUI_MenuPanel(this);
-			//panel->Padding_bottom.x = 100;
-				//TUI_Button* btn;
-				sbtn = new TUI_Button(Panel);
-				sbtn->SetCaption("Simulate");
-				sbtn->AutoSize();
-				sbtn->sevents.Connect(HOOK_OnClick,this,&TWF_NRender::ToggleSimulate);
-				//btn->Connect( RenderFrame, & TUI_NRenderFrame::Propagate );
-			
-			Panel->Init();
-		}
-		
-		virtual void ToggleRelax()
-		{
-			relaxing = !relaxing;
-			rbtn->toggle = relaxing;
-		}
-		
-		virtual void ToggleSimulate()
-		{
-			simulating = !simulating;
-			sbtn->toggle = simulating;
-			RenderFrame->SetSimulate(simulating);
-		}
-		
-		
-		virtual void OnDraw()
-		{
-			TUI_WFrame::OnDraw();
-		}
-		
-		
-		virtual void OnResize()
-		{
-			RenderFrame->SetBounds(0, Vec2i(Size.x,Size.y-Panel->Size.y ) );
-			Panel->SetPos( Vec2i(0,RenderFrame->Size.y) );
-		};
-};
+public:
+	TUI_NRenderFrame* RenderFrame;
+	TUI_MenuPanel* Panel;
 
+	TUI_Button* rbtn;
+	TUI_Button* sbtn;
+	bool relaxing;
+	bool simulating;
+
+	TWF_NRender(TUI_ParentLess* parent) : TUI_WFrame(parent)
+	{
+		relaxing = 0;
+		simulating = 0;
+		caption = "NView";
+		bstyle = 3;
+		RenderFrame = new TUI_NRenderFrame(this);
+
+
+		Panel = new TUI_MenuPanel(this);
+		//panel->Padding_bottom.x = 100;
+		//TUI_Button* btn;
+		sbtn = new TUI_Button(Panel);
+		sbtn->SetCaption("Simulate");
+		sbtn->AutoSize();
+		sbtn->sevents.Connect(HOOK_OnClick, this, &TWF_NRender::ToggleSimulate);
+		//btn->Connect( RenderFrame, & TUI_NRenderFrame::Propagate );
+
+		Panel->Init();
+	}
+
+	virtual void ToggleRelax()
+	{
+		relaxing = !relaxing;
+		rbtn->toggle = relaxing;
+	}
+
+	virtual void ToggleSimulate()
+	{
+		simulating = !simulating;
+		sbtn->toggle = simulating;
+		RenderFrame->SetSimulate(simulating);
+	}
+
+
+	virtual void OnDraw()
+	{
+		TUI_WFrame::OnDraw();
+	}
+
+
+	virtual void OnResize()
+	{
+		RenderFrame->SetBounds(0, Vec2i(Size.x, Size.y - Panel->Size.y));
+		Panel->SetPos(Vec2i(0, RenderFrame->Size.y));
+	};
+};
