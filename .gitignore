@@ -34,3 +34,11 @@
 *.app
 # CMake build output
 build/
+
+# Build directories
+build/
+build-*/
+cmake-build-*/
+
+# macOS
+.DS_Store

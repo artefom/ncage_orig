@@ -243,6 +243,12 @@ idle(void)
 int 
 main(int argc, char *argv[])
 {
+#ifndef _WIN32
+	// Resources (shader.txt, Textures/, parameters.cfg) are opened relative to
+	// the CWD; make that the .app's Resources dir / the binary's dir.
+	if (!Platform_ChdirToResources())
+		cerr << "warning: shader.txt/Textures/parameters.cfg not found; using current directory" << endl;
+#endif
 	TDebug_initialized = 1234567890;  
 	srand( time(0) );
 	fr_randomize();

@@ -33,6 +33,70 @@
 	{
 		return glutGet(which == SM_CXSCREEN ? GLUT_SCREEN_WIDTH : GLUT_SCREEN_HEIGHT);
 	}
+
+	// ===== BEGIN resource directory (packaging) =====
+	// The game opens ./shader.txt, ./Textures/*.bmp and parameters.cfg relative
+	// to the CWD (and TConsole::ProcessCommandsFromFile spins forever on a file
+	// that fails to open), so at startup we chdir to wherever those live:
+	//   1. NCage.app/Contents/Resources  (executable is in Contents/MacOS)
+	//   2. the executable's own directory (plain build: resources copied there)
+	//   3. the current directory, if it already has them
+	//   4. NCAGE_SOURCE_RESOURCE_DIR (the source tree's old/, set by CMake)
+	// _NSGetExecutablePath is used instead of CFBundle so that MacTypes.h
+	// (Point, Rect, Size, ...) never enters this single translation unit.
+	#include <limits.h>
+	#include <stdlib.h>
+	#include <string.h>
+	#include <string>
+	#ifdef __APPLE__
+		#include <mach-o/dyld.h>
+	#endif
+
+	inline bool Platform_HasResources(const std::string &dir)
+	{
+		return access((dir + "/shader.txt").c_str(), R_OK) == 0;
+	}
+
+	inline std::string Platform_ExecutableDir()
+	{
+		char raw[PATH_MAX * 2];
+		raw[0] = 0;
+	#ifdef __APPLE__
+		uint32_t size = sizeof(raw);
+		if (_NSGetExecutablePath(raw, &size) != 0) return std::string();
+	#else
+		ssize_t n = readlink("/proc/self/exe", raw, sizeof(raw) - 1);
+		if (n <= 0) return std::string();
+		raw[n] = 0;
+	#endif
+		char resolved[PATH_MAX];
+		std::string path = realpath(raw, resolved) ? resolved : raw;
+		size_t slash = path.rfind('/');
+		return slash == std::string::npos ? std::string(".") : path.substr(0, slash);
+	}
+
+	// Returns true if the resources were found (CWD now points at them).
+	inline bool Platform_ChdirToResources()
+	{
+		std::string exeDir = Platform_ExecutableDir();
+		std::string candidates[3];
+		int count = 0;
+		const std::string macos = "/Contents/MacOS";
+		if (exeDir.size() > macos.size() &&
+			exeDir.compare(exeDir.size() - macos.size(), macos.size(), macos) == 0)
+			candidates[count++] = exeDir.substr(0, exeDir.size() - 6) + "/Resources";
+		if (!exeDir.empty()) candidates[count++] = exeDir;
+		for (int i = 0; i < count; i++)
+			if (Platform_HasResources(candidates[i]) && chdir(candidates[i].c_str()) == 0)
+				return true;
+		if (Platform_HasResources(".")) return true;
+	#ifdef NCAGE_SOURCE_RESOURCE_DIR
+		if (Platform_HasResources(NCAGE_SOURCE_RESOURCE_DIR) && chdir(NCAGE_SOURCE_RESOURCE_DIR) == 0)
+			return true;
+	#endif
+		return false;
+	}
+	// ===== END resource directory (packaging) =====
 #endif
 
 // ---------------------------------------------------------------------------
