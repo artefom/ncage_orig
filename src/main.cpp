@@ -251,10 +251,6 @@ try
 	if (!Platform_ChdirToResources())
 		cerr << "warning: shader.txt/textures/parameters.cfg not found; using current directory" << endl;
 #endif
-	TDebug_initialized = 1234567890;
-#ifdef Debugging
-	Debug_TrackThisThread = true;
-#endif
 	srand(time(0));
 	fr_randomize();
 	glutInit(&argc, argv);
@@ -485,7 +481,6 @@ void ScrollWheel(int btn)
 
 void WindowClosed()
 {
-	TDebug_initialized = 0;
 	exit(EXIT_SUCCESS);
 }
 #endif

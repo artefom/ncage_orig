@@ -21,4 +21,4 @@ public:
 };
 TInstance Instance;
 
-#define MakeInstance(x, y) ((__file2__ = __FILE__, __line2__ = __LINE__) && 0 ? NULL : Instance.MakeInstance_orig(x, y))
+#define MakeInstance(x, y) Instance.MakeInstance_orig(x, y)

@@ -12,6 +12,7 @@ endif()
 
 option(NCAGE_BUNDLE "On macOS, build NCage.app instead of a plain executable" ON)
 option(NCAGE_O2 "Optimise with -O2" ON)
+option(NCAGE_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
@@ -53,6 +54,11 @@ target_compile_definitions(ncage PRIVATE
 
 if(NCAGE_O2)
   target_compile_options(ncage PRIVATE -O2)
+endif()
+
+if(NCAGE_SANITIZE)
+  target_compile_options(ncage PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer -g)
+  target_link_options(ncage PRIVATE -fsanitize=address,undefined)
 endif()
 
 target_include_directories(ncage PRIVATE src)

@@ -46,6 +46,8 @@ CMake options:
 - `-DNCAGE_BUNDLE=OFF` builds a plain `build/ncage` executable and copies the
   resources next to it instead.
 - `-DNCAGE_O2=OFF` drops `-O2`.
+- `-DNCAGE_SANITIZE=ON` builds with `-fsanitize=address,undefined
+  -fno-omit-frame-pointer -g`.
 
 ## Formatting and linting
 

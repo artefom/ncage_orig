@@ -243,11 +243,8 @@ void testfunction_noargs()
 	Console << "test function called with no args " << endl;
 }
 
-int TDebug_initialized = 0;
-
 void Exit()
 {
-	TDebug_initialized = 0;
 #ifdef FREEGLUT
 	glutLeaveMainLoop();
 #else
