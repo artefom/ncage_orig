@@ -382,6 +382,7 @@ void Console_Toggle()
 
 void KeySpecialDown( int key, int x, int y)
 {
+	UpdateModifierState();
 	if ((key == 192) && (ctoggle == false)) {ctoggle = true; Console_Toggle();};
 	if (key == 5) ui_visible = !ui_visible;
 	if (key == 6) world_visible = !world_visible;
@@ -391,6 +392,7 @@ void KeySpecialDown( int key, int x, int y)
 
 void KeySpecialUp( int key, int x, int y)
 {
+	UpdateModifierState();
 	if (key == 192) ctoggle = false;
 	if (ui_visible) ui_events.Call(TUI_Childless::KeyboardElement,HOOK_OnKeySpecialUp, key );
 	if (!TUI_Childless::KeyboardElement) Console_scripts.OnKeyUp(key);
@@ -398,6 +400,10 @@ void KeySpecialUp( int key, int x, int y)
 
 void KeyDown(unsigned char key, int x, int y) 
 {
+	UpdateModifierState();
+#ifdef __APPLE__
+	if (key == 127) key = 8; // Mac Backspace key arrives as DEL
+#endif
     if (ui_visible) ui_events.Call(TUI_Childless::KeyboardElement,HOOK_OnKeyDown, key );
 	KeySpecialDown(toVirtual(key),x,y);
     //HID.KeyDown(key);
@@ -405,11 +411,16 @@ void KeyDown(unsigned char key, int x, int y)
 
 void KeyUp(unsigned char key, int x, int y) 
 {
+	UpdateModifierState();
+#ifdef __APPLE__
+	if (key == 127) key = 8;
+#endif
 	if (ui_visible) ui_events.Call(TUI_Childless::KeyboardElement,HOOK_OnKeyUp, key );
 	KeySpecialUp(toVirtual(key),x,y);
 };
 
 void MouseDown(int btn, int state, int x, int y) {
+    UpdateModifierState();
     bool bstate;
     if (state == GLUT_DOWN) {bstate = true; OnMouseDown(btn,x,y); Console_scripts.OnKeyDown(btn);};
     if (state == GLUT_UP) {bstate = false; OnMouseUp(btn,x,y);} Console_scripts.OnKeyUp(btn);;

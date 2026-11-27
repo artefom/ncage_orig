@@ -146,8 +146,7 @@ class TUI_Edit : public TUI_Childless
 		if (pos < 0) cursor_pos = 0; else 
 		if (pos > text.size()) cursor_pos = text.size(); else
 		cursor_pos = pos;
-		GetAsyncKeyState(0x10);
-		if ((!selecting) && !GetAsyncKeyState(0x10)) selcursor_pos = cursor_pos;
+		if ((!selecting) && !IsShiftDown()) selcursor_pos = cursor_pos;
 		cursor_visible = true;
 		counter = 0;
 		Update();

@@ -35,8 +35,7 @@ class TPaintTool_Pen : public TPaintTool_Base
 		
 	virtual void StartPaint(Vec2i mpos)
 	{
-		GetAsyncKeyState(0x10);
-		if (!GetAsyncKeyState(0x10)) oldpos = mpos;
+		if (!IsShiftDown()) oldpos = mpos;
 		Paint(mpos);
 	}
 	

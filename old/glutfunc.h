@@ -870,12 +870,56 @@ Vec2d localtoworld(Vec2d lpos, Vec2d wpos, float scale, float angle){
     return newvecrotated;
 };
 
+// Map a character (as delivered by glutKeyboardFunc) to a Windows virtual-key
+// code. Returns 0xFF when the character has no key (like VkKeyScan's -1).
 unsigned char toVirtual(char key)
 {
+#ifdef _WIN32
 	HKL layout = GetKeyboardLayout(0);
 	short int raw = VkKeyScanEx(key,layout);
 	unsigned char virtualkey = *((unsigned char*)(&raw));
 	return virtualkey;
+#else
+	// Portable equivalent of VkKeyScan for a US keyboard layout.
+	unsigned char c = (unsigned char)key;
+	if (c >= 'a' && c <= 'z') return c - 'a' + 'A';
+	if (c >= 'A' && c <= 'Z') return c;
+	if (c >= '0' && c <= '9') return c;
+	switch (c)
+	{
+		case ' ':  return VK_SPACE;
+		case '\r': case '\n': return VK_RETURN;
+		case 8: case 127: return VK_BACK;
+		case '\t': return VK_TAB;
+		case 27:   return VK_ESCAPE;
+		case ')':  return '0';
+		case '!':  return '1';
+		case '@':  return '2';
+		case '#':  return '3';
+		case '$':  return '4';
+		case '%':  return '5';
+		case '^':  return '6';
+		case '&':  return '7';
+		case '*':  return '8';
+		case '(':  return '9';
+		case ';': case ':': return VK_OEM_1;
+		case '=': case '+': return VK_OEM_PLUS;
+		case ',': case '<': return VK_OEM_COMMA;
+		case '-': case '_': return VK_OEM_MINUS;
+		case '.': case '>': return VK_OEM_PERIOD;
+		case '/': case '?': return VK_OEM_2;
+		case '`': case '~': return VK_OEM_3;
+		case '[': case '{': return VK_OEM_4;
+		case '\\': case '|': return VK_OEM_5;
+		case ']': case '}': return VK_OEM_6;
+		case '\'': case '"': return VK_OEM_7;
+		case 28:   return VK_OEM_5; // Ctrl+backslash
+		case 29:   return VK_OEM_6; // Ctrl+]
+		default: break;
+	}
+	if (c >= 1 && c <= 26) return c - 1 + 'A'; // Ctrl+letter control chars
+	return 0xFF;
+#endif
 };
 
 char* itoch(int num){
