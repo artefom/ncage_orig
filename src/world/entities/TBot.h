@@ -1,6 +1,7 @@
 int& food_satiety = Console.RegisterVar(500, "food_satiety");
 int& bot_satiety_start = Console.RegisterVar(500, "bot_satiety_start");
 float& bot_satiety_thinkloss = Console.RegisterVar(0.0005f, "bot_satiety_thinkloss");
+float& bot_mutation_rate = Console.RegisterVar(0.2f, "bot_mutation_rate");
 
 class TBot : public TBaseSingleCell
 {
@@ -31,7 +32,7 @@ public:
 		satiety = bot_satiety_start;
 		breedsatiety = satiety * 0.5f;
 		startsatiety = breedsatiety * 0.5f;
-		mutation_rate = 0.2f;
+		mutation_rate = bot_mutation_rate;
 		network.Build(input_num, output_num);
 		UpdateThinkloss();
 	}

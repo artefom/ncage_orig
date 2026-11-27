@@ -42,60 +42,21 @@ public:
 		memo->Update();
 	}
 
-	pair<int, int> bounds(string text)
-	{
-		if (text.size() == 0) return pair<int, int>(-1, -1);
-		int first = -1;
-		int last = Console.functions.size();
-		int mid = (first + last) * 0.5;
-		int top = 0;
-		int bottom = 0;
-		while ((mid != first) && (mid != last))
-		{
-			if (text < Console.functions_names[mid])
-			{
-				last = mid;
-			}
-			else if (text > Console.functions_names[mid])
-			{
-				first = mid;
-			}
-			else break;
-			mid = ceil((first + last) * 0.5);
-		};
-		top = mid;
-		text += (char)(255);
-		first = 0;
-		last = Console.functions.size();
-		mid = (first + last) * 0.5;
-		while ((mid != first) && (mid != last))
-		{
-			if (text < Console.functions_names[mid])
-			{
-				last = mid;
-			}
-			else if (text > Console.functions_names[mid])
-			{
-				first = mid;
-			}
-			else break;
-			mid = floor((first + last) * 0.5);
-		};
-		bottom = mid;
-		return pair<int, int>(top, bottom);
-	};
+	static const int max_suggestions = 10;
 
 	virtual void UpdateContext()
 	{
 		edit->ClearContext();
-		pair<int, int> p = bounds(edit->GetText());
-		int top = p.first;
-		int bot = p.second;
-		for (int i = top; i <= bot; ++i)
+		string text = edit->GetText();
+		if (text.empty() || text.find(' ') != string::npos) return;
+		const vector<const char*>& names = Console.functions_names;
+		auto it = lower_bound(names.begin(), names.end(), text, [](const char* name, const string& prefix)
+		                      { return name < prefix; });
+		for (int shown = 0; it != names.end() && shown < max_suggestions; ++it, ++shown)
 		{
-			if ((i >= 0) && (i < Console.functions_names.size())) edit->AddContext(Console.functions_names[i]);
-		};
-		//edit->UpdateContext();
+			if (string(*it).compare(0, text.size(), text) != 0) break;
+			edit->AddContext(*it);
+		}
 	}
 };
 
