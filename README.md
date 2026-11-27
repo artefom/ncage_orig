@@ -19,6 +19,7 @@ neural-net viewer) plus a console whose start-up commands come from
 - `src/gui/`: the in-game GUI toolkit (`base/`, `elements/`) and its windows.
 - `resources/`: files the game opens at runtime.
 - `art/`: Photoshop sources for the textures.
+- `docs/`: project rules.
 - `legacy/windows/`: the Dev-C++/MinGW build files (freeglut + GLEW). They are
   not maintained.
 
@@ -46,8 +47,9 @@ CMake options:
 - `-DNCAGE_BUNDLE=OFF` builds a plain `build/ncage` executable and copies the
   resources next to it instead.
 - `-DNCAGE_O2=OFF` drops `-O2`.
-- `-DNCAGE_SANITIZE=ON` builds with `-fsanitize=address,undefined
-  -fno-omit-frame-pointer -g`.
+- `-DNCAGE_SANITIZE=ON` builds with AddressSanitizer and
+  UndefinedBehaviorSanitizer; see `docs/memory-safety.md` for the compiler it
+  needs.
 
 ## Formatting and linting
 
@@ -66,6 +68,9 @@ The style is `.clang-format` and the checks are `.clang-tidy`. To keep
 ```sh
 git config blame.ignoreRevsFile .git-blame-ignore-revs
 ```
+
+Rules for memory safety, and the checks that enforce them, are in
+`docs/memory-safety.md`.
 
 ## Running
 
